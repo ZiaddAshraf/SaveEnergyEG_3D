@@ -193,12 +193,10 @@ namespace SaveEnergyEG.Editor
             F.CreateCabinetStand(furnRoot.transform, "BedroomTVStand", new Vector3(6.2f, 0f, -2.5f), new Vector3(1.55f, 0.54f, 0.65f), C("3A4F5A"), C("6B808A"));
 
             // Bedside charging table near the foot of the bed.
-            F.CreateCabinetStand(furnRoot.transform, "ChargingTable", new Vector3(-5.2f, 0f, -0.2f), new Vector3(0.75f, 0.72f, 0.65f), C("7F5539"), C("B08968"));
+            F.CreateCabinetStand(furnRoot.transform, "ChargingTable", new Vector3(-6.5f, 0f, 0.45f), new Vector3(0.75f, 0.72f, 0.65f), C("7F5539"), C("B08968"));
 
             // Decorative Corner Plants
             F.CreatePlant(furnRoot.transform, "PlantNE", new Vector3(7.4f, 0f, 2.4f), 0.95f);
-            F.CreatePlant(furnRoot.transform, "PlantSW", new Vector3(-7.4f, 0f, -4.1f), 0.95f);
-            F.CreatePlant(furnRoot.transform, "PlantSE", new Vector3(7.4f, 0f, -4.1f), 0.95f);
 
             // 4. 5 Interactive Appliances
             var appRoot = new GameObject("Appliances");
@@ -209,7 +207,13 @@ namespace SaveEnergyEG.Editor
             appliances[1] = CreateBedsideLamp(appRoot.transform, new Vector3(-3.3f, 0.58f, 2.25f));
             appliances[2] = CreateComputer(appRoot.transform, new Vector3(5.4f, 0.74f, 2.2f));
             appliances[3] = CreateBedroomTV(appRoot.transform, new Vector3(6.2f, 0.54f, -2.5f));
-            appliances[4] = CreatePhoneCharger(appRoot.transform, new Vector3(-5.2f, 0.72f, -0.2f));
+            appliances[4] = CreatePhoneCharger(appRoot.transform, new Vector3(-6.5f, 0.72f, 0.45f));
+
+            ApplianceControlPlacement.WallSwitch(appliances[0], new Vector3(7.98f, 1.2f, -3.65f), 90f);
+            ApplianceControlPlacement.DeviceButton(appliances[1], new Vector3(0f, .08f, -.27f));
+            ApplianceControlPlacement.DeviceButton(appliances[2], new Vector3(.52f, .38f, -.25f));
+            ApplianceControlPlacement.DeviceButton(appliances[3], new Vector3(.54f, .13f, -.07f));
+            ApplianceControlPlacement.WallPlug(appliances[4], new Vector3(-7.98f, .72f, .45f), -90f);
 
             var serializedLevel = new SerializedObject(level);
             var arrayProp = serializedLevel.FindProperty("appliances");

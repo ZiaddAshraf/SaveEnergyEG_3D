@@ -11,7 +11,7 @@ Download the Windows release, extract the entire archive, and run `Save Energy E
 - Pause: Esc
 - Toggle sound: M
 
-Read each room's mission before switching devices. In the living room, the light and AC use wall switches, and the fan has a wall plug. The top of the screen shows tasks, elapsed time, and score.
+Read each room's mission before switching devices. Lights use wall switches; portable devices use their buttons or wall plugs. In the kitchen, keep the refrigerator running. In the bedroom, unplug the phone charger at the wall socket. Devices may be handled in any order. The top of the screen shows tasks, elapsed time, and score; faster, mistake-free runs earn bonus stars without a countdown failure.
 
 ## Develop
 

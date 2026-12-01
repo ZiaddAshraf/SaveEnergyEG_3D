@@ -142,8 +142,6 @@ namespace SaveEnergyEG
         {
             if (essentialAtRisk)
                 return "Food still needs cooling. Turn the refrigerator back ON and save energy elsewhere.";
-            if (feedback.StartsWith("Wrong order"))
-                return "The final device state matters, but the mission also asks for a safe shutdown order. Restore this switch and try again.";
             if (isOn)
                 return "Device restored. Check the mission objective before leaving it ON.";
             if (room == 0)
@@ -160,10 +158,10 @@ namespace SaveEnergyEG
                 if (index == 3) return "When boiling is finished, switching the kettle OFF removes 20 modeled units.";
                 return "Keep the work light ON while cooking; switch it OFF when the kitchen is closed.";
             }
-            if (index == 2) return "Shut down the computer before darkening the bedroom; it uses 50 modeled units.";
+            if (index == 2) return "The computer uses 50 modeled units. Use the tower power button when it is idle.";
             if (index == 3) return "The unused television adds 35 modeled units to this room.";
-            if (index == 4) return "The idle charger is a smaller modeled load. Unplug it after the screens.";
-            if (index == 1) return "Leaving the bedside lamp until last keeps light available during shutdown.";
+            if (index == 4) return "The idle charger is a smaller modeled load. Unplug it at the wall socket.";
+            if (index == 1) return "Use the bedside lamp's own switch when it is no longer needed.";
             return "Switch the ceiling light OFF after handling the screens; it uses 15 modeled units.";
         }
 

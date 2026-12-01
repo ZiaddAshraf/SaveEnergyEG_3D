@@ -4,6 +4,21 @@ namespace SaveEnergyEG.Editor
 {
     public class Phase9MissionRulesTests
     {
+        public static void VerifyAll()
+        {
+            var tests = new Phase9MissionRulesTests();
+            foreach (var method in typeof(Phase9MissionRulesTests).GetMethods())
+            {
+                if (!System.Attribute.IsDefined(method, typeof(TestAttribute))) continue;
+                try { method.Invoke(tests, null); }
+                catch (System.Reflection.TargetInvocationException error)
+                {
+                    throw new System.Exception("Mission rule test failed: " + method.Name, error.InnerException);
+                }
+            }
+            UnityEngine.Debug.Log("[Phase9] Mission rule verification passed.");
+        }
+
         [Test]
         public void LivingRoomRequiresFanAndWaitsForFinish()
         {
@@ -26,7 +41,7 @@ namespace SaveEnergyEG.Editor
             int earned = run.ComboPoints;
             run.Toggle(1, 3); run.Toggle(1, 4);
             Assert.That(run.ComboPoints, Is.EqualTo(earned));
-            Assert.That(run.ActiveBasePoints, Is.EqualTo(60));
+            Assert.That(run.ActiveBasePoints, Is.EqualTo(100));
             Assert.That(run.Mistakes, Is.EqualTo(1));
         }
 
@@ -64,45 +79,37 @@ namespace SaveEnergyEG.Editor
         }
 
         [Test]
-        public void CampaignEarlyLampNeedsCorrectionWithoutAClock()
+        public void CampaignAllowsAnyDeviceOrderWithoutAClock()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 0));
             run.Toggle(1, 1);
-            Assert.That(run.CompletedCount, Is.Zero);
+            Assert.That(run.CompletedCount, Is.EqualTo(1));
             run.Toggle(2, 2); run.Toggle(3, 3); run.Toggle(4, 4); run.Toggle(0, 5);
-            Assert.That(run.CanFinish, Is.False);
-            run.Toggle(1, 6); // Restore the early lamp.
-            run.Toggle(1, 7); // Turn it off last.
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.Remaining, Is.Zero);
-            Assert.That(run.Mistakes, Is.EqualTo(1));
+            Assert.That(run.Mistakes, Is.Zero);
             Assert.That(run.CurrentLoad, Is.Zero);
             Assert.That(run.TryFinish(), Is.True);
         }
 
         [Test]
-        public void BedroomReplayEarlyLampNeedsRepairBeforeFinish()
+        public void BedroomReplayAllowsBedsideLampFirst()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 2));
-            run.Toggle(1, 1); // Too early.
+            run.Toggle(1, 1);
             run.Toggle(0, 2); run.Toggle(2, 3); run.Toggle(3, 4); run.Toggle(4, 5);
-            Assert.That(run.CanFinish, Is.False);
-            run.Toggle(1, 6); // Restore.
-            run.Toggle(1, 7); // Last device action.
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.TryFinish(), Is.True);
-            Assert.That(run.Mistakes, Is.EqualTo(1));
+            Assert.That(run.Mistakes, Is.Zero);
         }
 
         [Test]
-        public void BedroomNextStepRespectsScreenOrder()
+        public void BedroomObjectivesDoNotRequireScreenOrder()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 1));
-            Assert.That(run.UnmetDescription, Does.Contain("Computer"));
-            run.Toggle(2, 1);
-            Assert.That(run.UnmetDescription, Does.Contain("Television"));
-            run.Toggle(3, 2);
-            Assert.That(run.UnmetDescription, Does.Contain("Phone Charger"));
+            run.Toggle(4, 1); run.Toggle(1, 2); run.Toggle(0, 3); run.Toggle(3, 4); run.Toggle(2, 5);
+            Assert.That(run.CanFinish, Is.True);
+            Assert.That(run.Mistakes, Is.Zero);
         }
 
         [Test]
@@ -130,6 +137,17 @@ namespace SaveEnergyEG.Editor
         }
 
         [Test]
+        public void SpeedBonusCanExpireWithoutFailingMission()
+        {
+            var run = new Phase9MissionRules(Phase9MissionCatalog.Get(1, 0));
+            run.Tick(111f);
+            run.Toggle(3, 111); run.Toggle(2, 112); run.Toggle(0, 113); run.Toggle(1, 114);
+            Assert.That(run.BonusBComplete, Is.False);
+            Assert.That(run.CanFinish, Is.True);
+            Assert.That(run.TryFinish(), Is.True);
+        }
+
+        [Test]
         public void AllNineMissionPresetsHaveAReachableSafeFinish()
         {
             for (int room = 0; room < 3; room++)
@@ -146,12 +164,12 @@ namespace SaveEnergyEG.Editor
         }
 
         [Test]
-        public void ComboAwardStopsAtThirtyPoints()
+        public void ComboAwardStopsAtSeventyFivePoints()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 0));
             run.Toggle(2, 1); run.Toggle(3, 2); run.Toggle(4, 3); run.Toggle(0, 4); run.Toggle(1, 5);
             Assert.That(run.ComboPoints, Is.EqualTo(75));
-            Assert.That(run.Score, Is.EqualTo(225));
+            Assert.That(run.Score, Is.EqualTo(325));
         }
 
         [Test]
@@ -163,14 +181,15 @@ namespace SaveEnergyEG.Editor
         }
 
         [Test]
-        public void PriorityBonusUsesFirstOffActionsEvenAfterReversal()
+        public void KitchenAllowsLightBeforeOven()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(1, 0));
-            run.Toggle(2, 1); // Light before oven loses the priority bonus.
-            run.Toggle(2, 2);
-            run.Toggle(1, 3);
-            run.Toggle(2, 4);
-            Assert.That(run.BonusBComplete, Is.False);
+            run.Toggle(2, 1);
+            run.Toggle(0, 2);
+            run.Toggle(3, 3);
+            run.Toggle(1, 4);
+            Assert.That(run.CanFinish, Is.True);
+            Assert.That(run.Mistakes, Is.Zero);
         }
     }
 }

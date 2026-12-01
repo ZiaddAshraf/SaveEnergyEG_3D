@@ -198,11 +198,8 @@ namespace SaveEnergyEG.Editor
             F.Cyl(island.transform, "StoolL", new Vector3(-0.6f, 0.30f, -0.72f), new Vector3(0.34f, 0.30f, 0.34f), stoolMat);
             F.Cyl(island.transform, "StoolR", new Vector3(0.6f, 0.30f, -0.72f), new Vector3(0.34f, 0.30f, 0.34f), stoolMat);
 
-            // Herb Plants
-            F.CreatePlant(furnRoot.transform, "HerbPlant1", new Vector3(-4.8f, 0f, 2.5f), 0.9f);
+            // A single herb planter keeps the wall outlet and corner paths clear.
             F.CreatePlant(furnRoot.transform, "HerbPlant2", new Vector3(4.8f, 0f, 2.5f), 0.9f);
-            F.CreatePlant(furnRoot.transform, "PlantCornerSW", new Vector3(-7.4f, 0f, -4.1f), 1.0f);
-            F.CreatePlant(furnRoot.transform, "PlantCornerSE", new Vector3(7.4f, 0f, -4.1f), 1.0f);
 
             // 4. Kitchen Appliances
             var appRoot = new GameObject("Appliances");
@@ -214,6 +211,12 @@ namespace SaveEnergyEG.Editor
             targets[2] = CreateKitchenLight(appRoot.transform, new Vector3(0f, 2.65f, 0.95f));
             targets[3] = CreateKettle(appRoot.transform, new Vector3(6.4f, 0.82f, -2.5f));
             var fridge = CreateFridge(appRoot.transform, new Vector3(-6.6f, 0f, 2.3f));
+
+            ApplianceControlPlacement.DeviceButton(targets[0], new Vector3(.28f, .24f, -.30f));
+            ApplianceControlPlacement.DeviceButton(targets[1], new Vector3(.34f, .83f, -.53f));
+            ApplianceControlPlacement.WallSwitch(targets[2], new Vector3(-7.98f, 1.2f, .45f), -90f);
+            ApplianceControlPlacement.DeviceButton(targets[3], new Vector3(0f, .09f, -.43f));
+            ApplianceControlPlacement.WallPlug(fridge, new Vector3(-4.8f, 1.05f, 3.12f), 0f);
 
             var serializedLevel = new SerializedObject(level);
             var arrayProp = serializedLevel.FindProperty("targetAppliances");
