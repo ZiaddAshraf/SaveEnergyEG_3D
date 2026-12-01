@@ -210,10 +210,7 @@ namespace SaveEnergyEG.Editor
             appliances[4] = CreatePhoneCharger(appRoot.transform, new Vector3(-6.5f, 0.72f, 0.45f));
 
             ApplianceControlPlacement.WallSwitch(appliances[0], new Vector3(7.98f, 1.2f, -3.65f), 90f);
-            ApplianceControlPlacement.DeviceButton(appliances[1], new Vector3(0f, .08f, -.27f));
-            ApplianceControlPlacement.DeviceButton(appliances[2], new Vector3(.52f, .38f, -.25f));
-            ApplianceControlPlacement.DeviceButton(appliances[3], new Vector3(.54f, .13f, -.07f));
-            ApplianceControlPlacement.WallPlug(appliances[4], new Vector3(-7.98f, .72f, .45f), -90f);
+            ApplianceControlPlacement.WallPlug(appliances[4], new Vector3(-7.98f, .72f, .45f), -90f, true);
 
             var serializedLevel = new SerializedObject(level);
             var arrayProp = serializedLevel.FindProperty("appliances");
@@ -332,6 +329,9 @@ namespace SaveEnergyEG.Editor
             F.Cyl(root.transform, "Base", new Vector3(0f, 0.04f, 0f), new Vector3(0.28f, 0.04f, 0.28f), baseMat);
             F.Cyl(root.transform, "Stem", new Vector3(0f, 0.16f, 0f), new Vector3(0.06f, 0.12f, 0.06f), baseMat);
             F.Cyl(root.transform, "Shade", new Vector3(0f, 0.34f, 0f), new Vector3(0.38f, 0.15f, 0.38f), shadeMat);
+            F.Box(root.transform, "LampBaseSwitch", new Vector3(.2f, .08f, -.05f),
+                new Vector3(.08f, .035f, .055f), F.GetMaterial(isOn ? "BedLampSwitchOn" : "BedLampSwitchOff",
+                    isOn ? C("41504A") : C("293536"), .1f, .35f));
             if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 0.45f, -0.25f), C("FCD34D"), 2.4f, 5.0f);
             return root;
         }
@@ -366,6 +366,9 @@ namespace SaveEnergyEG.Editor
             F.Box(root.transform, "Screen", new Vector3(-0.15f, 0.40f, -0.04f), new Vector3(0.78f, 0.44f, 0.02f), screenMat);
             F.Box(root.transform, "Tower", new Vector3(0.52f, 0.26f, 0f), new Vector3(0.28f, 0.52f, 0.46f), caseMat);
             F.Box(root.transform, "TowerLed", new Vector3(0.52f, 0.38f, -0.235f), new Vector3(0.06f, 0.18f, 0.02f), screenMat);
+            F.Cyl(root.transform, "ComputerPowerButton", new Vector3(.52f, .15f, -.25f),
+                new Vector3(.045f, .015f, .045f), F.GetMaterial(isOn ? "PcButtonOn" : "PcButtonOff",
+                    isOn ? C("758D82") : C("4D5A5C"), .15f, .35f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
             F.Box(root.transform, "Keyboard", new Vector3(-0.15f, 0.02f, -0.24f), new Vector3(0.50f, 0.03f, 0.16f), caseMat);
             if (isOn) F.AddPointLight(root.transform, new Vector3(-0.15f, 0.45f, -0.45f), C("60A5FA"), 2.0f, 4.5f);
             return root;
@@ -399,6 +402,9 @@ namespace SaveEnergyEG.Editor
             F.Box(root.transform, "Stand", new Vector3(0f, 0.04f, 0f), new Vector3(0.50f, 0.08f, 0.25f), bezel);
             F.Box(root.transform, "Frame", new Vector3(0f, 0.48f, 0f), new Vector3(1.25f, 0.70f, 0.08f), bezel);
             F.Box(root.transform, "Screen", new Vector3(0f, 0.48f, -0.042f), new Vector3(1.15f, 0.60f, 0.02f), screen);
+            F.Box(root.transform, "TelevisionPowerButton", new Vector3(.53f, .13f, -.055f),
+                new Vector3(.045f, .025f, .012f), F.GetMaterial(isOn ? "BedroomTvButtonOn" : "BedroomTvButtonOff",
+                    isOn ? C("82978D") : C("4D5A5C"), .1f, .35f));
             if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 0.48f, -0.5f), C("66D9FF"), 2.0f, 4.5f);
             return root;
         }

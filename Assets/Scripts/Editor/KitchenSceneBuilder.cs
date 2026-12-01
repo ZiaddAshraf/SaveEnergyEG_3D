@@ -60,9 +60,9 @@ namespace SaveEnergyEG.Editor
         private static void SetupCamera()
         {
             F.SetupCamera(
-                position: new Vector3(0f, 13.0f, -13.2f),
-                lookAt: new Vector3(0f, 0.25f, -0.7f),
-                fov: 39f,
+                position: new Vector3(0f, 11.9f, -12.6f),
+                lookAt: new Vector3(0f, 0.35f, -0.55f),
+                fov: 42f,
                 bgColor: C("0E1A1F"));
         }
 
@@ -149,17 +149,23 @@ namespace SaveEnergyEG.Editor
             Undo.RegisterCreatedObjectUndo(world, "Create Kitchen3D");
             world.transform.position = Vector3.zero;
 
-            F.SetupLighting(world.transform, new Color(1f, 0.97f, 0.92f), 1.15f, new Color(0.34f, 0.38f, 0.41f));
+            F.SetupLighting(world.transform, C("FFF0D8"), 1.08f, C("6A7068"));
 
             // 1. Floor
-            var floorMat = F.GetMaterial("KitchenFloor", new Color(0.95f, 0.92f, 0.88f), 0f, 0.35f, null, floorTex, new Vector2(13f, 7.5f));
+            var floorMat = F.GetMaterial("KitchenFloor", C("E8E4D9"), 0f, 0.18f, null, floorTex, new Vector2(12f, 7f));
             var floorRoot = new GameObject("Floor");
             floorRoot.transform.SetParent(world.transform, false);
             F.CreateFloor(floorRoot.transform, "RoomFloor", new Vector3(0f, 0f, -0.75f), 17.8f, 9.5f, floorMat);
+            var floorTileA = F.GetMaterial("KitchenTileWarm", C("E5E0D4"), 0f, .22f);
+            var floorTileB = F.GetMaterial("KitchenTileSage", C("D8DED4"), 0f, .22f);
+            for (int row = 0; row < 9; row++)
+                for (int column = 0; column < 17; column++)
+                    F.Box(floorRoot.transform, "FloorTile", new Vector3(-8f + column, .004f, -4.75f + row),
+                        new Vector3(.99f, .008f, .99f), (row + column) % 2 == 0 ? floorTileA : floorTileB);
 
             // 2. Cutaway 3D Walls
-            var wallMat = F.GetMaterial("KitchenWall", C("EAE5DC"), 0f, 0.2f);
-            var trimMat = F.GetMaterial("WallTrim", C("102F3B"), 0.05f, 0.35f);
+            var wallMat = F.GetMaterial("KitchenWall", C("F3EEE3"), 0f, 0.18f);
+            var trimMat = F.GetMaterial("KitchenWallTrim", C("526B64"), 0.05f, 0.35f);
             var wallsRoot = new GameObject("Walls");
             wallsRoot.transform.SetParent(world.transform, false);
 
@@ -172,51 +178,23 @@ namespace SaveEnergyEG.Editor
             var furnRoot = new GameObject("Furniture");
             furnRoot.transform.SetParent(world.transform, false);
 
-            var cabMat = F.GetMaterial("KitchenCab", C("D8E2DC"), 0.05f, 0.4f);
-            var counterBody = C("F4F1EA");
-            var counterTop = C("B89778");
-
-            // Overhead Cabinets mounted on north wall center
-            F.Box(furnRoot.transform, "CabinetsCenter", new Vector3(0f, 2.15f, 2.82f), new Vector3(4.2f, 0.78f, 0.55f), cabMat);
-
-            // Main Sink Counter
-            var sink = F.CreateCabinetStand(furnRoot.transform, "CounterSink", new Vector3(0f, 0f, 2.35f), new Vector3(1.55f, 0.85f, 0.78f), counterBody, counterTop);
-            var basinMat = F.GetMaterial("SinkBasin", C("94A3B8"), 0.7f, 0.75f);
-            F.Box(sink.transform, "Basin", new Vector3(0f, 0.87f, 0f), new Vector3(0.76f, 0.06f, 0.48f), basinMat);
-            F.Box(sink.transform, "Faucet", new Vector3(0f, 1.02f, 0.22f), new Vector3(0.08f, 0.26f, 0.08f), basinMat);
-
-            F.CreateRug(furnRoot.transform, "SinkMat", new Vector3(0f, 0f, 1.45f), 1.45f, 0.75f, C("526B62"), C("B9C9B8"));
-
-            F.CreateCabinetStand(furnRoot.transform, "CounterNorthLeft", new Vector3(-3.2f, 0f, 2.35f), new Vector3(1.75f, 0.85f, 0.78f), counterBody, counterTop);
-            F.CreateCabinetStand(furnRoot.transform, "CounterNorthRight", new Vector3(3.2f, 0f, 2.35f), new Vector3(1.75f, 0.85f, 0.78f), counterBody, counterTop);
-            F.CreateCabinetStand(furnRoot.transform, "CounterMicrowave", new Vector3(-6.4f, 0f, -2.5f), new Vector3(1.65f, 0.82f, 0.80f), counterBody, counterTop);
-            F.CreateCabinetStand(furnRoot.transform, "CounterKettle", new Vector3(6.4f, 0f, -2.5f), new Vector3(1.65f, 0.82f, 0.80f), counterBody, counterTop);
-
-            // Kitchen Island
-            var island = F.CreateCabinetStand(furnRoot.transform, "KitchenIsland", new Vector3(0f, 0f, -0.7f), new Vector3(2.25f, 0.88f, 1.05f), C("264653"), C("E9E2D0"));
-            var stoolMat = F.GetMaterial("WoodWarm", C("9A6842"), 0.05f, 0.45f);
-            F.Cyl(island.transform, "StoolL", new Vector3(-0.6f, 0.30f, -0.72f), new Vector3(0.34f, 0.30f, 0.34f), stoolMat);
-            F.Cyl(island.transform, "StoolR", new Vector3(0.6f, 0.30f, -0.72f), new Vector3(0.34f, 0.30f, 0.34f), stoolMat);
-
-            // A single herb planter keeps the wall outlet and corner paths clear.
-            F.CreatePlant(furnRoot.transform, "HerbPlant2", new Vector3(4.8f, 0f, 2.5f), 0.9f);
+            BuildKitchenFurniture(furnRoot.transform);
 
             // 4. Kitchen Appliances
             var appRoot = new GameObject("Appliances");
             appRoot.transform.SetParent(world.transform, false);
 
             var targets = new EnergyAppliance[4];
-            targets[0] = CreateMicrowave(appRoot.transform, new Vector3(-6.4f, 0.82f, -2.5f));
-            targets[1] = CreateOven(appRoot.transform, new Vector3(6.6f, 0f, 2.35f));
-            targets[2] = CreateKitchenLight(appRoot.transform, new Vector3(0f, 2.65f, 0.95f));
-            targets[3] = CreateKettle(appRoot.transform, new Vector3(6.4f, 0.82f, -2.5f));
+            targets[0] = CreateMicrowave(appRoot.transform, new Vector3(-4.7f, 0.86f, 2.35f));
+            targets[1] = CreateOven(appRoot.transform, new Vector3(6.45f, 0f, 2.35f));
+            targets[2] = CreateKitchenLight(appRoot.transform, new Vector3(1.65f, 1.94f, 2.55f));
+            targets[3] = CreateKettle(appRoot.transform, new Vector3(3.75f, 0.86f, 2.35f));
             var fridge = CreateFridge(appRoot.transform, new Vector3(-6.6f, 0f, 2.3f));
 
-            ApplianceControlPlacement.DeviceButton(targets[0], new Vector3(.28f, .24f, -.30f));
-            ApplianceControlPlacement.DeviceButton(targets[1], new Vector3(.34f, .83f, -.53f));
-            ApplianceControlPlacement.WallSwitch(targets[2], new Vector3(-7.98f, 1.2f, .45f), -90f);
-            ApplianceControlPlacement.DeviceButton(targets[3], new Vector3(0f, .09f, -.43f));
-            ApplianceControlPlacement.WallPlug(fridge, new Vector3(-4.8f, 1.05f, 3.12f), 0f);
+            ApplianceControlPlacement.WallPlug(targets[0], new Vector3(-4.7f, 1.55f, 3.12f), 0f, true);
+            ApplianceControlPlacement.WallSwitch(targets[2], new Vector3(7.98f, 1.2f, -3.55f), 90f);
+            ApplianceControlPlacement.WallPlug(targets[3], new Vector3(3.75f, 1.48f, 3.12f), 0f, true);
+            ApplianceControlPlacement.WallPlug(fridge, new Vector3(-7.98f, .55f, 2.3f), -90f, true);
 
             var serializedLevel = new SerializedObject(level);
             var arrayProp = serializedLevel.FindProperty("targetAppliances");
@@ -234,6 +212,118 @@ namespace SaveEnergyEG.Editor
 
         }
 
+        private static void BuildKitchenFurniture(Transform parent)
+        {
+            var cabinet = C("8FAE9F");
+            var worktop = C("D6C8AD");
+            var wood = F.GetMaterial("KitchenOak", C("946F50"), .05f, .46f);
+            var white = F.GetMaterial("KitchenWarmWhite", C("F7F3E9"), 0f, .3f);
+            var metal = F.GetMaterial("KitchenBrushedSteel", C("A6B3B1"), .72f, .7f);
+            var dark = F.GetMaterial("KitchenCharcoal", C("34454A"), .18f, .42f);
+            var tileA = F.GetMaterial("KitchenBacksplashA", C("D9E8E0"), 0f, .45f);
+            var tileB = F.GetMaterial("KitchenBacksplashB", C("BBD2C8"), 0f, .45f);
+
+            // One continuous work zone replaces the separated counter islands.
+            Transform sink = null;
+            foreach (float x in new[] { -4.65f, -2.55f, -.45f, 1.65f, 3.75f })
+            {
+                var baseCabinet = F.CreateCabinetStand(parent, "BaseCabinet" + x, new Vector3(x, 0f, 2.35f),
+                    new Vector3(2.02f, .86f, .8f), cabinet, worktop);
+                if (Mathf.Approximately(x, -.45f)) sink = baseCabinet.transform;
+            }
+            F.CreateCabinetStand(parent, "OvenSideCabinet", new Vector3(5.25f, 0f, 2.35f),
+                new Vector3(.98f, .86f, .8f), cabinet, worktop);
+            F.CreateCabinetStand(parent, "RightReturnCabinet", new Vector3(7.12f, 0f, 1.22f),
+                new Vector3(.82f, .86f, 1.45f), cabinet, worktop);
+            F.Box(parent, "ContinuousToeKick", new Vector3(-.15f, .09f, 1.91f),
+                new Vector3(11.0f, .16f, .06f), dark);
+
+            // Ceramic backsplash and a window centered on the sink.
+            F.Box(parent, "BacksplashGrout", new Vector3(0f, 1.33f, 3.11f),
+                new Vector3(13.15f, .83f, .035f), white);
+            for (int row = 0; row < 3; row++)
+                for (int column = 0; column < 22; column++)
+                {
+                    float x = -6.28f + column * .60f + (row % 2 == 1 ? .30f : 0f);
+                    if (x > 6.3f) continue;
+                    F.Box(parent, "GlazedTile", new Vector3(x, 1.06f + row * .27f, 3.075f),
+                        new Vector3(.58f, .25f, .022f), (row + column) % 4 == 0 ? tileB : tileA);
+                }
+            F.Box(parent, "WindowFrame", new Vector3(-.45f, 2.18f, 3.065f),
+                new Vector3(2.3f, 1.05f, .10f), wood);
+            F.Box(parent, "WindowGlass", new Vector3(-.45f, 2.18f, 3.0f),
+                new Vector3(2.08f, .84f, .035f), F.GetMaterial("KitchenWindow", C("89B3B7"), .08f, .65f));
+            F.Box(parent, "WindowMullion", new Vector3(-.45f, 2.18f, 2.965f),
+                new Vector3(.055f, .88f, .04f), white);
+            F.Box(parent, "WindowSill", new Vector3(-.45f, 1.62f, 2.86f),
+                new Vector3(2.5f, .08f, .42f), wood);
+
+            foreach (float x in new[] { -4.7f, -2.55f, 1.65f, 3.75f })
+            {
+                F.Box(parent, "UpperCabinet", new Vector3(x, 2.36f, 2.86f),
+                    new Vector3(1.9f, .78f, .48f), F.GetMaterial("KitchenUpperCabinet", cabinet, .05f, .35f));
+                F.Box(parent, "UpperCabinetDoor", new Vector3(x, 2.34f, 2.59f),
+                    new Vector3(1.75f, .66f, .035f), F.GetMaterial("KitchenUpperDoor", C("A9C5B6"), .05f, .3f));
+                F.Box(parent, "UpperDoorHandle", new Vector3(x + .66f, 2.34f, 2.56f),
+                    new Vector3(.035f, .22f, .045f), metal);
+            }
+            F.Box(parent, "OvenHood", new Vector3(6.45f, 2.52f, 2.81f),
+                new Vector3(1.55f, .38f, .7f), metal);
+            F.Box(parent, "OvenHoodLip", new Vector3(6.45f, 2.29f, 2.51f),
+                new Vector3(1.7f, .08f, .1f), dark);
+
+            if (sink != null)
+            {
+                F.Box(sink, "SinkRim", new Vector3(0f, .89f, -.04f),
+                    new Vector3(1.05f, .035f, .58f), metal);
+                F.Box(sink, "SinkBasin", new Vector3(0f, .91f, -.04f),
+                    new Vector3(.88f, .025f, .43f), dark);
+                F.Cyl(sink, "FaucetStem", new Vector3(0f, 1.04f, .29f),
+                    new Vector3(.045f, .17f, .045f), metal);
+                F.Box(sink, "FaucetSpout", new Vector3(0f, 1.22f, .12f),
+                    new Vector3(.07f, .05f, .37f), metal);
+            }
+            F.CreateRug(parent, "SinkRunner", new Vector3(-.45f, 0f, 1.35f),
+                1.85f, .68f, C("55746A"), C("D2DDCA"));
+
+            var island = F.CreateCabinetStand(parent, "PreparationIsland", new Vector3(.25f, 0f, -.85f),
+                new Vector3(2.65f, .9f, 1.18f), C("426F69"), worktop);
+            F.Box(island.transform, "CuttingBoard", new Vector3(-.35f, .925f, -.05f),
+                new Vector3(.65f, .025f, .36f), wood);
+            F.Cyl(island.transform, "FruitBowl", new Vector3(.68f, .96f, .12f),
+                new Vector3(.3f, .07f, .3f), white);
+            foreach (float x in new[] { -.55f, 1.05f })
+            {
+                F.Cyl(parent, "IslandStoolSeat", new Vector3(x, .48f, -1.88f),
+                    new Vector3(.32f, .07f, .32f), wood);
+                F.Cyl(parent, "IslandStoolLeg", new Vector3(x, .22f, -1.88f),
+                    new Vector3(.045f, .22f, .045f), dark);
+            }
+
+            // A small breakfast nook fills the unused corner without blocking travel.
+            F.Box(parent, "BreakfastTableTop", new Vector3(-4.45f, .73f, -2.75f),
+                new Vector3(1.9f, .1f, 1.02f), wood);
+            var tableCollider = new GameObject("BreakfastTableCollision");
+            tableCollider.transform.SetParent(parent, false);
+            tableCollider.transform.position = new Vector3(-4.45f, 0f, -2.75f);
+            var tableBox = tableCollider.AddComponent<BoxCollider>();
+            tableBox.center = new Vector3(0f, .37f, 0f);
+            tableBox.size = new Vector3(1.9f, .74f, 1.02f);
+            foreach (float x in new[] { -5.25f, -3.65f })
+                foreach (float z in new[] { -3.15f, -2.35f })
+                    F.Box(parent, "BreakfastTableLeg", new Vector3(x, .36f, z),
+                        new Vector3(.08f, .72f, .08f), wood);
+            foreach (float x in new[] { -5.85f, -3.05f })
+            {
+                F.Box(parent, "BreakfastChairSeat", new Vector3(x, .43f, -2.75f),
+                    new Vector3(.55f, .08f, .55f), F.GetMaterial("KitchenChair", cabinet, .05f, .3f));
+                F.Box(parent, "BreakfastChairBack", new Vector3(x + (x < -4f ? -.25f : .25f), .76f, -2.75f),
+                    new Vector3(.08f, .62f, .55f), F.GetMaterial("KitchenChair", cabinet, .05f, .3f));
+            }
+            F.Cyl(parent, "BreakfastCup", new Vector3(-4.45f, .82f, -2.75f),
+                new Vector3(.1f, .09f, .1f), white);
+        }
+
         private static EnergyAppliance CreateMicrowave(Transform parent, Vector3 pos)
         {
             var go = new GameObject("Microwave");
@@ -244,9 +334,9 @@ namespace SaveEnergyEG.Editor
             trig.radius = 1.85f;
             trig.isTrigger = true;
 
-            var bodyMat = F.GetMaterial("MwBody", C("E2E8F0"), 0.3f, 0.6f);
-            var winOnMat = F.GetMaterial("MwWinOn", C("FDE047"), 0.1f, 0.7f, C("FACC15") * 1.4f);
-            var winOffMat = F.GetMaterial("MwWinOff", C("1E293B"), 0.1f, 0.8f);
+            var bodyMat = F.GetMaterial("MwBody", C("D8DCDD"), 0.3f, 0.55f);
+            var winOnMat = F.GetMaterial("MwWinOn", C("24353A"), 0.1f, 0.55f);
+            var winOffMat = F.GetMaterial("MwWinOff", C("1E292D"), 0.1f, 0.55f);
 
             var onVis = BuildMw(go.transform, "OnVisual", bodyMat, winOnMat, true);
             var offVis = BuildMw(go.transform, "OffVisual", bodyMat, winOffMat, false);
@@ -261,8 +351,14 @@ namespace SaveEnergyEG.Editor
             root.transform.SetParent(parent, false);
             F.Box(root.transform, "Shell", new Vector3(0f, 0.24f, 0f), new Vector3(0.86f, 0.48f, 0.54f), body);
             F.Box(root.transform, "DoorGlass", new Vector3(-0.10f, 0.24f, -0.275f), new Vector3(0.52f, 0.34f, 0.02f), win);
-            F.Box(root.transform, "Pad", new Vector3(0.28f, 0.24f, -0.275f), new Vector3(0.16f, 0.34f, 0.02f), win);
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 0.3f, -0.45f), C("FDE047"), 1.6f, 3.8f);
+            F.Box(root.transform, "ControlPad", new Vector3(.32f, .24f, -.277f),
+                new Vector3(.17f, .34f, .025f), F.GetMaterial("MicrowavePad", C("3C4A4B"), .2f, .4f));
+            F.Box(root.transform, "ClockDisplay", new Vector3(.32f, .34f, -.296f),
+                new Vector3(.11f, .055f, .012f), F.GetMaterial(isOn ? "MicrowaveClockOn" : "MicrowaveClockOff",
+                    isOn ? C("83B7AD") : C("364645"), .1f, .4f));
+            foreach (float y in new[] { .24f, .17f })
+                F.Box(root.transform, "KeypadButton", new Vector3(.32f, y, -.299f),
+                    new Vector3(.065f, .028f, .01f), body);
             return root;
         }
 
@@ -282,8 +378,8 @@ namespace SaveEnergyEG.Editor
 
             var bodyMat = F.GetMaterial("OvenBody", C("CBD5E1"), 0.5f, 0.6f);
             var darkMat = F.GetMaterial("OvenTop", C("1E293B"), 0.4f, 0.7f);
-            var heatOnMat = F.GetMaterial("OvenHeatOn", C("FB923C"), 0.1f, 0.5f, C("F97316") * 1.8f);
-            var heatOffMat = F.GetMaterial("OvenHeatOff", C("0F172A"), 0.1f, 0.7f);
+            var heatOnMat = F.GetMaterial("OvenHeatOn", C("596164"), 0.25f, 0.5f);
+            var heatOffMat = F.GetMaterial("OvenHeatOff", C("333C3F"), 0.25f, 0.5f);
 
             var onVis = BuildOven(go.transform, "OnVisual", bodyMat, darkMat, heatOnMat, true);
             var offVis = BuildOven(go.transform, "OffVisual", bodyMat, darkMat, heatOffMat, false);
@@ -298,17 +394,25 @@ namespace SaveEnergyEG.Editor
             root.transform.SetParent(parent, false);
             F.Box(root.transform, "Cabinet", new Vector3(0f, 0.46f, 0f), new Vector3(1.10f, 0.92f, 0.90f), body);
             F.Box(root.transform, "Stovetop", new Vector3(0f, 0.93f, 0f), new Vector3(1.12f, 0.04f, 0.92f), dark);
-            F.Cyl(root.transform, "BurnerL", new Vector3(-0.28f, 0.96f, 0.15f), new Vector3(0.28f, 0.02f, 0.28f), heat);
-            F.Cyl(root.transform, "BurnerR", new Vector3(0.28f, 0.96f, -0.15f), new Vector3(0.28f, 0.02f, 0.28f), heat);
+            F.Cyl(root.transform, "BurnerL", new Vector3(-0.28f, 0.96f, 0.15f), new Vector3(0.22f, 0.02f, 0.22f), heat);
+            F.Cyl(root.transform, "BurnerR", new Vector3(0.28f, 0.96f, -0.15f), new Vector3(0.22f, 0.02f, 0.22f), heat);
             var glass = F.GetMaterial(isOn ? "OvenWindowWarm" : "OvenWindowDark",
                 isOn ? C("644638") : C("1B252B"), 0.12f, 0.7f,
                 isOn ? C("AA6845") * 0.25f : Color.black);
             F.Box(root.transform, "DoorFrame", new Vector3(0f, 0.43f, -0.46f), new Vector3(0.86f, 0.57f, 0.035f), dark);
             F.Box(root.transform, "Window", new Vector3(0f, 0.43f, -0.485f), new Vector3(0.72f, 0.42f, 0.02f), glass);
             F.Box(root.transform, "DoorHandle", new Vector3(0f, 0.75f, -0.52f), new Vector3(0.64f, 0.04f, 0.07f), body);
-            F.Cyl(root.transform, "ControlLeft", new Vector3(-0.34f, 0.83f, -0.48f), new Vector3(0.06f, 0.025f, 0.06f), body).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            F.Cyl(root.transform, "ControlRight", new Vector3(0.34f, 0.83f, -0.48f), new Vector3(0.06f, 0.025f, 0.06f), body).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 0.65f, -0.65f), C("FB923C"), 0.8f, 2.5f);
+            F.Box(root.transform, "OvenControlStrip", new Vector3(0f, .84f, -.48f),
+                new Vector3(1.04f, .16f, .04f), dark);
+            foreach (float x in new[] { -.34f, .34f })
+            {
+                var knob = F.Cyl(root.transform, "OvenKnob", new Vector3(x, .84f, -.52f),
+                    new Vector3(.065f, .025f, .065f), body);
+                knob.transform.localRotation = Quaternion.Euler(90f, 0f, isOn ? 40f : 0f);
+            }
+            F.Box(root.transform, "OvenStatus", new Vector3(0f, .84f, -.515f),
+                new Vector3(.045f, .045f, .01f), F.GetMaterial(isOn ? "OvenStatusOn" : "OvenStatusOff",
+                    isOn ? C("D79261") : C("596566"), .05f, .3f));
             return root;
         }
 
@@ -323,26 +427,24 @@ namespace SaveEnergyEG.Editor
             trig.radius = 2.1f;
             trig.isTrigger = true;
 
-            var cordMat = F.GetMaterial("MetalDark", C("1B2A30"), 0.6f, 0.5f);
-            var shadeMat = F.GetMaterial("KitchenShade", C("147D54"), 0.2f, 0.5f);
-            var bulbOnMat = F.GetMaterial("BulbOn", C("FFF3B0"), 0f, 0.9f, C("FFE066") * 2.5f);
-            var bulbOffMat = F.GetMaterial("BulbOff", C("5B676D"), 0f, 0.3f);
+            var housingMat = F.GetMaterial("KitchenShade", C("7B9A87"), 0.1f, 0.35f);
+            var bulbOnMat = F.GetMaterial("KitchenBulbOn", C("F7E9C7"), 0f, 0.65f, C("FFE8AF") * .65f);
+            var bulbOffMat = F.GetMaterial("KitchenBulbOff", C("5B676D"), 0f, 0.3f);
 
-            var onVis = BuildLamp(go.transform, "OnVisual", cordMat, shadeMat, bulbOnMat, true);
-            var offVis = BuildLamp(go.transform, "OffVisual", cordMat, shadeMat, bulbOffMat, false);
+            var onVis = BuildLamp(go.transform, "OnVisual", housingMat, bulbOnMat, true);
+            var offVis = BuildLamp(go.transform, "OffVisual", housingMat, bulbOffMat, false);
             offVis.SetActive(false);
 
-            return WireAppliance(go, "Kitchen Light", 10, onVis, offVis, new Vector3(0f, -0.8f, 0f));
+            return WireAppliance(go, "Kitchen Light", 10, onVis, offVis, new Vector3(0f, -0.25f, 0f));
         }
 
-        private static GameObject BuildLamp(Transform parent, string name, Material cord, Material shade, Material bulb, bool isOn)
+        private static GameObject BuildLamp(Transform parent, string name, Material housing, Material bulb, bool isOn)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            F.Cyl(root.transform, "Cord", new Vector3(0f, 0.35f, 0f), new Vector3(0.05f, 0.35f, 0.05f), cord);
-            F.Cyl(root.transform, "Shade", Vector3.zero, new Vector3(0.85f, 0.16f, 0.85f), shade);
-            F.Sphere(root.transform, "Bulb", new Vector3(0f, -0.14f, 0f), new Vector3(0.30f, 0.30f, 0.30f), bulb);
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, -0.45f, 0f), C("FFF0B3"), 4.2f, 10f);
+            F.Box(root.transform, "UnderCabinetHousing", Vector3.zero, new Vector3(1.35f, .08f, .18f), housing);
+            F.Box(root.transform, "Diffuser", new Vector3(0f, -.045f, -.035f), new Vector3(1.27f, .012f, .1f), bulb);
+            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, -.20f, -.22f), C("FFF0D3"), .9f, 4.5f);
             return root;
         }
 
@@ -358,7 +460,7 @@ namespace SaveEnergyEG.Editor
 
             var metalMat = F.GetMaterial("KettleSteel", C("E2E8F0"), 0.7f, 0.8f);
             var darkMat = F.GetMaterial("MetalDark", C("1B2A30"), 0.5f, 0.5f);
-            var glowOnMat = F.GetMaterial("KettleOn", C("38BDF8"), 0.1f, 0.7f, C("0EA5E9") * 1.8f);
+            var glowOnMat = F.GetMaterial("KettleOn", C("668F86"), 0.1f, 0.5f);
             var glowOffMat = F.GetMaterial("KettleOff", C("334155"), 0.1f, 0.4f);
 
             var onVis = BuildKettle(go.transform, "OnVisual", metalMat, darkMat, glowOnMat, true);
@@ -376,7 +478,6 @@ namespace SaveEnergyEG.Editor
             F.Cyl(root.transform, "Ring", new Vector3(0f, 0.07f, 0f), new Vector3(0.38f, 0.02f, 0.38f), glow);
             F.Cyl(root.transform, "Body", new Vector3(0f, 0.28f, 0f), new Vector3(0.34f, 0.21f, 0.34f), metal);
             F.Box(root.transform, "Handle", new Vector3(0.22f, 0.30f, 0f), new Vector3(0.10f, 0.26f, 0.06f), dark);
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 0.35f, -0.35f), C("38BDF8"), 1.5f, 3.5f);
             return root;
         }
 
@@ -396,8 +497,8 @@ namespace SaveEnergyEG.Editor
 
             var bodyMat = F.GetMaterial("FridgeBody", C("E6F4F1"), 0.3f, 0.7f);
             var handleMat = F.GetMaterial("MetalSilver", C("94A3B8"), 0.8f, 0.8f);
-            var ledOnMat = F.GetMaterial("FridgeLedOn", C("4ADE80"), 0f, 0.7f, C("22C55E") * 1.8f);
-            var ledOffMat = F.GetMaterial("FridgeLedOff", C("EF4444"), 0f, 0.4f);
+            var ledOnMat = F.GetMaterial("FridgeLedOn", C("85B5A7"), 0f, 0.5f);
+            var ledOffMat = F.GetMaterial("FridgeLedOff", C("855F5F"), 0f, 0.4f);
 
             var onVis = BuildFridge(go.transform, "OnVisual", bodyMat, handleMat, ledOnMat, true);
             var offVis = BuildFridge(go.transform, "OffVisual", bodyMat, handleMat, ledOffMat, false);
@@ -415,7 +516,6 @@ namespace SaveEnergyEG.Editor
             F.Box(root.transform, "HandleTop", new Vector3(-0.38f, 1.62f, -0.52f), new Vector3(0.06f, 0.38f, 0.05f), handle);
             F.Box(root.transform, "HandleBot", new Vector3(-0.38f, 0.92f, -0.52f), new Vector3(0.06f, 0.56f, 0.05f), handle);
             F.Box(root.transform, "StatusPanel", new Vector3(0.28f, 1.56f, -0.50f), new Vector3(0.24f, 0.12f, 0.02f), led);
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 1.5f, -0.7f), C("86EFAC"), 1.4f, 4.0f);
             return root;
         }
 

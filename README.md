@@ -11,7 +11,7 @@ Download the Windows release, extract the entire archive, and run `Save Energy E
 - Pause: Esc
 - Toggle sound: M
 
-Read each room's mission before switching devices. Lights use wall switches; portable devices use their buttons or wall plugs. In the kitchen, keep the refrigerator running. In the bedroom, unplug the phone charger at the wall socket. Devices may be handled in any order. The top of the screen shows tasks, elapsed time, and score; faster, mistake-free runs earn bonus stars without a countdown failure.
+Read each room's mission before switching devices. Lights use wall switches; portable devices use their buttons or wall plugs. In the kitchen, use the microwave and kettle plugs on the backsplash, turn the oven with its front control knob, and keep the refrigerator running. The kitchen light switch is on the right wall. In the bedroom, unplug the phone charger at the wall socket. Devices may be handled in any order. The top of the screen shows tasks, elapsed time, and score; faster, mistake-free runs earn bonus stars without a countdown failure.
 
 ## Develop
 

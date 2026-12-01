@@ -34,8 +34,9 @@ namespace SaveEnergyEG.Editor
             AddStatePart(appliance, "OffVisual", control.rotation, "RockerOff", new Vector3(0f, -.045f, -.075f), new Vector3(.13f, .14f, .06f), Off);
         }
 
-        public static void WallPlug(EnergyAppliance appliance, Vector3 position, float facingY)
+        public static void WallPlug(EnergyAppliance appliance, Vector3 position, float facingY, bool showCable = false)
         {
+            Vector3 devicePosition = appliance.transform.position;
             MoveInteraction(appliance, position);
             var control = new GameObject("WallSocket").transform;
             control.SetParent(appliance.transform, false);
@@ -44,14 +45,23 @@ namespace SaveEnergyEG.Editor
             F.Box(control, "SocketOpening", new Vector3(0f, 0f, -.05f), new Vector3(.17f, .18f, .02f), Material("SocketOpening", Dark));
             AddStatePart(appliance, "OnVisual", control.rotation, "PlugInserted", new Vector3(0f, 0f, -.14f), new Vector3(.16f, .14f, .18f), Dark);
             AddStatePart(appliance, "OffVisual", control.rotation, "PlugPulled", new Vector3(.23f, -.17f, -.25f), new Vector3(.16f, .14f, .18f), Dark);
+            if (showCable)
+            {
+                Vector3 lead = devicePosition + new Vector3(0f, .08f, .27f);
+                AddCable(appliance.transform.Find("OnVisual"), lead,
+                    position + control.rotation * new Vector3(0f, 0f, -.14f));
+                AddCable(appliance.transform.Find("OffVisual"), lead,
+                    position + control.rotation * new Vector3(.23f, -.17f, -.25f));
+            }
         }
 
-        public static void DeviceButton(EnergyAppliance appliance, Vector3 localPosition)
+        private static void AddCable(Transform state, Vector3 from, Vector3 to)
         {
-            var body = appliance.transform;
-            F.Box(body, "PowerButtonBezel", localPosition, new Vector3(.15f, .15f, .035f), Material("ButtonBezel", Dark));
-            AddDeviceStatePart(appliance, "OnVisual", "PowerButtonOn", localPosition + new Vector3(0f, 0f, -.024f), On);
-            AddDeviceStatePart(appliance, "OffVisual", "PowerButtonOff", localPosition + new Vector3(0f, 0f, -.024f), Off);
+            var direction = to - from;
+            var cable = F.Box(state, "PowerCord", Vector3.zero,
+                new Vector3(direction.magnitude, .025f, .025f), Material("PowerCord", Dark));
+            cable.transform.position = (from + to) * .5f;
+            cable.transform.rotation = Quaternion.FromToRotation(Vector3.right, direction);
         }
 
         private static void MoveInteraction(EnergyAppliance appliance, Vector3 position)
@@ -97,12 +107,6 @@ namespace SaveEnergyEG.Editor
             marker.position = appliance.transform.position;
             marker.rotation = rotation;
             F.Box(marker, name, localPosition, size, Material(name, color));
-        }
-
-        private static void AddDeviceStatePart(EnergyAppliance appliance, string stateName, string name, Vector3 position, Color color)
-        {
-            var state = appliance.transform.Find(stateName);
-            F.Box(state, name, position, new Vector3(.09f, .09f, .025f), Material(name, color));
         }
 
         private static Material Material(string name, Color color) => name == "SwitchPlate"
