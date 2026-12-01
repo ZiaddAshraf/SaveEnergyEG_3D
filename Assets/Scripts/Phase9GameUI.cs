@@ -10,20 +10,16 @@ namespace SaveEnergyEG
         private static readonly Color Shell = ColorOf("0A1D22"), Surface = ColorOf("14343A"), Cream = ColorOf("F6F3E9");
         private static readonly Color Muted = ColorOf("B8CBC5"), Lime = ColorOf("B9E472"), Amber = ColorOf("F6C779"), Danger = ColorOf("FF7B6B");
         private Phase9MissionRuntime mission;
-        private TMP_Text title, brief, progress, score, feedback, resultTitle;
-        private TMP_Text energyValue, energySaved, learningTip;
-        private RectTransform energyFill;
-        private UnityEngine.UI.Image energyFillImage;
+        private TMP_Text title, brief, progress, score, timer, resultTitle;
         private TMP_Text resultEyebrow, resultStarCount;
         private readonly UnityEngine.UI.Image[] resultStars = new UnityEngine.UI.Image[3];
         private static Sprite starSprite;
-        private UnityEngine.UI.Button finish, resultPrimary, resultSecondary;
+        private UnityEngine.UI.Button resultPrimary, resultSecondary;
         private GameObject resultPanel;
         private RectTransform targetChip;
         private UnityEngine.UI.Image targetKeyBackground;
         private TMP_Text targetKey, targetAction, targetDevice;
         private PlayerController player;
-        private string lastFeedback;
         private Sprite rounded;
         private TMP_FontAsset font;
 
@@ -65,32 +61,16 @@ namespace SaveEnergyEG
 
         private void Build()
         {
-            var top = Panel(transform, "MissionBar", new Vector2(.5f, 1), new Vector2(0, -10), new Vector2(1510, 116), Surface);
-            title = Label(top, "MissionTitle", Phase9MissionCatalog.RoomNames[mission.Room] + " / " + mission.Run.Spec.Title, new Vector2(26, 31), new Vector2(790, 34), 28, Lime, true);
-            brief = Label(top, "Brief", mission.Run.Spec.Brief, new Vector2(26, 0), new Vector2(790, 30), 21, Cream);
-            progress = Label(top, "Progress", "", new Vector2(26, -32), new Vector2(790, 28), 20, Muted);
-            score = Label(top, "Score", "", new Vector2(1010, 12), new Vector2(250, 55), 26, Cream, true);
-            Button(top, "Levels", "Levels", new Vector2(665, 10), new Vector2(110, 46), Surface, Cream,
-                () => Load("LevelSelection"));
-
-            var energy = Panel(transform, "EnergyMeter", new Vector2(0, 1), new Vector2(18, -145), new Vector2(390, 88), Surface);
-            Label(energy, "Heading", "MODELLED ENERGY LOAD", new Vector2(16, 25), new Vector2(250, 24), 16, Muted, true);
-            energyValue = Label(energy, "Load", "", new Vector2(16, 1), new Vector2(280, 26), 21, Cream, true);
-            energySaved = Label(energy, "Saved", "", new Vector2(275, 1), new Vector2(100, 26), 17, Lime, true);
-            Panel(energy, "Track", new Vector2(0, .5f), new Vector2(16, -30), new Vector2(358, 8), ColorOf("31565B"));
-            energyFill = Panel(energy, "SavedFill", new Vector2(0, .5f), new Vector2(16, -30), new Vector2(0, 8), Lime);
-            energyFillImage = energyFill.GetComponent<UnityEngine.UI.Image>();
-
-            var learning = Panel(transform, "LearningCard", new Vector2(0, 0), new Vector2(18, 18), new Vector2(650, 92), Surface);
-            Label(learning, "Heading", "WHY THIS MATTERS", new Vector2(16, 25), new Vector2(600, 23), 16, Lime, true);
-            learningTip = Label(learning, "Tip", "", new Vector2(16, -6), new Vector2(615, 48), 17, Cream);
-
-            bool showFinishButton = mission.Run.Spec.Variant != 0 && mission.Room != 2;
-            var action = Panel(transform, "ActionBar", new Vector2(1, 0), new Vector2(-18, 70), new Vector2(620, 56), Shell);
-            feedback = Label(action, "Feedback", "Read the mission", new Vector2(14, 0), new Vector2(showFinishButton ? 370 : 585, 48), 19, Cream);
-            finish = Button(action, "FinishMission", "Finish [F / Y]", new Vector2(190, 0), new Vector2(220, 48), Lime, Shell,
-                mission.FinishMission);
-            finish.gameObject.SetActive(showFinishButton);
+            var tasks = Panel(transform, "TasksCard", new Vector2(0, 1), new Vector2(18, -18), new Vector2(850, 104), Surface);
+            title = Label(tasks, "TasksHeading", "TASKS  ·  " + Phase9MissionCatalog.RoomNames[mission.Room].ToUpperInvariant(), new Vector2(18, 32), new Vector2(810, 24), 17, Lime, true);
+            brief = Label(tasks, "RequiredTasks", mission.Run.Spec.Brief, new Vector2(18, 1), new Vector2(810, 30), 20, Cream);
+            progress = Label(tasks, "CurrentTask", "", new Vector2(18, -31), new Vector2(810, 27), 17, Muted);
+            var timeCard = Panel(transform, "TimeCard", new Vector2(1, 1), new Vector2(-238, -18), new Vector2(205, 104), Surface);
+            Label(timeCard, "Heading", "TIME", new Vector2(16, 24), new Vector2(170, 22), 16, Muted, true);
+            timer = Label(timeCard, "Timer", "00:00", new Vector2(16, -10), new Vector2(170, 42), 30, Cream, true);
+            var scoreCard = Panel(transform, "ScoreCard", new Vector2(1, 1), new Vector2(-18, -18), new Vector2(205, 104), Surface);
+            Label(scoreCard, "Heading", "SCORE", new Vector2(16, 24), new Vector2(170, 22), 16, Muted, true);
+            score = Label(scoreCard, "Score", "0", new Vector2(16, -10), new Vector2(170, 42), 30, Cream, true);
 
             BuildTargetChip();
 
@@ -145,27 +125,24 @@ namespace SaveEnergyEG
         {
             var run = mission.Run;
             if (run == null) return;
-            progress.text = "OBJECTIVE  " + run.CompletedCount + " / " + run.TargetCount + " devices · " + (run.Won ? "Mission complete" : run.CanFinish ? (mission.Room == 2 ? "Enter the south door" : run.Spec.Variant == 0 ? "Mission complete" : "Press F or Y to finish") : run.UnmetDescription);
-            score.text = "SCORE  " + run.Score;
-            int saved = run.InitialLoad - run.CurrentLoad;
-            int percent = run.InitialLoad > 0 ? Mathf.RoundToInt(100f * saved / run.InitialLoad) : 0;
-            energyValue.text = run.EssentialAtRisk ? "FRIDGE OFF · UNSAFE" : "LOAD  " + run.CurrentLoad + " / " + run.InitialLoad;
-            energyValue.color = run.EssentialAtRisk ? Danger : Cream;
-            energySaved.text = run.EssentialAtRisk ? "FIX IT" : percent + "% SAVED";
-            energySaved.color = run.EssentialAtRisk ? Danger : Lime;
-            energyFill.sizeDelta = new Vector2(358f * Mathf.Clamp01(saved / (float)Mathf.Max(1, run.InitialLoad)), 8);
-            energyFillImage.color = run.EssentialAtRisk ? Danger : Lime;
-            learningTip.text = mission.LearningTip ?? "";
-            finish.interactable = run.CanFinish;
-            finish.transition = UnityEngine.UI.Selectable.Transition.None;
-            finish.targetGraphic.color = run.CanFinish ? Lime : ColorOf("31565B");
-            var finishLabel = finish.GetComponentInChildren<TMP_Text>();
-            if (finishLabel != null) finishLabel.color = run.CanFinish ? Shell : Muted;
-            if (lastFeedback != mission.LastFeedback) { lastFeedback = mission.LastFeedback; feedback.text = lastFeedback; }
+            progress.text = run.CompletedCount + " / " + run.TargetCount + "  ·  " +
+                (run.Won ? "Mission complete" : run.CanFinish ? (mission.Room == 2 ? "Enter the south door" : "Press F to finish") : run.UnmetDescription);
+            progress.color = run.EssentialAtRisk ? Danger : Muted;
+            score.text = run.Score.ToString();
+            RefreshTimer();
+        }
+
+        private void RefreshTimer()
+        {
+            if (timer == null || mission.Run == null) return;
+            int seconds = Mathf.FloorToInt(mission.Run.IsTimed ? mission.Run.Remaining : mission.Run.Elapsed);
+            string value = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
+            if (timer.text != value) timer.text = value;
         }
 
         private void LateUpdate()
         {
+            RefreshTimer();
             if (targetChip == null) return;
             var target = player != null ? player.CurrentTargetAppliance : null;
             bool visible = target != null && player.CanMove && !mission.HasEnded;
@@ -187,7 +164,8 @@ namespace SaveEnergyEG
                 targetChip.anchoredPosition = point;
             }
             targetKey.text = player.LastInputWasGamepad ? "A" : "E";
-            targetAction.text = target.IsOn ? "SWITCH OFF" : "SWITCH ON";
+            bool fanPlug = target.ApplianceName == "Electric Fan" && mission.Room == 0;
+            targetAction.text = fanPlug ? (target.IsOn ? "UNPLUG" : "PLUG IN") : (target.IsOn ? "SWITCH OFF" : "SWITCH ON");
             targetDevice.text = target.ApplianceName;
             targetKeyBackground.color = target.IsOn ? Lime : Amber;
         }
