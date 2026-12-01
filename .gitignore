@@ -1,0 +1,31 @@
+# Unity generated data
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
+/[Pp]reviews/
+/[Bb]uild/
+/[Bb]uilds/
+/Assets/Captures/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/Assets/Welcome/
+/Assets/Welcome.meta
+
+# Generated IDE and build reports
+/.vscode/
+/.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.tmp
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+/BUILD_REPORT_3D.txt
+/VERIFICATION_LOG.txt
