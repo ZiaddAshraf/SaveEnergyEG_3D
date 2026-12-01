@@ -335,7 +335,7 @@ namespace SaveEnergyEG.Editor
             trig.isTrigger = true;
 
             var bodyMat = F.GetMaterial("MwBody", C("D8DCDD"), 0.3f, 0.55f);
-            var winOnMat = F.GetMaterial("MwWinOn", C("24353A"), 0.1f, 0.55f);
+            var winOnMat = F.GetMaterial("MwWinOn", C("34403D"), 0.1f, 0.55f, C("B68752") * .35f);
             var winOffMat = F.GetMaterial("MwWinOff", C("1E292D"), 0.1f, 0.55f);
 
             var onVis = BuildMw(go.transform, "OnVisual", bodyMat, winOnMat, true);
@@ -355,10 +355,16 @@ namespace SaveEnergyEG.Editor
                 new Vector3(.17f, .34f, .025f), F.GetMaterial("MicrowavePad", C("3C4A4B"), .2f, .4f));
             F.Box(root.transform, "ClockDisplay", new Vector3(.32f, .34f, -.296f),
                 new Vector3(.11f, .055f, .012f), F.GetMaterial(isOn ? "MicrowaveClockOn" : "MicrowaveClockOff",
-                    isOn ? C("83B7AD") : C("364645"), .1f, .4f));
+                    isOn ? C("A8E1CF") : C("364645"), .1f, .4f,
+                    isOn ? C("8FE8D2") * 1.8f : Color.black));
+            F.Box(root.transform, "PowerIndicator", new Vector3(.32f, .105f, -.298f),
+                new Vector3(.045f, .025f, .012f), F.GetMaterial(isOn ? "MicrowaveIndicatorOn" : "MicrowaveIndicatorOff",
+                    isOn ? C("B9E472") : C("394447"), 0f, .3f,
+                    isOn ? C("B9E472") * 1.6f : Color.black));
             foreach (float y in new[] { .24f, .17f })
                 F.Box(root.transform, "KeypadButton", new Vector3(.32f, y, -.299f),
                     new Vector3(.065f, .028f, .01f), body);
+            if (isOn) F.AddPointLight(root.transform, new Vector3(-.08f, .24f, -.37f), C("E8C58E"), .35f, 1.7f);
             return root;
         }
 
@@ -378,7 +384,7 @@ namespace SaveEnergyEG.Editor
 
             var bodyMat = F.GetMaterial("OvenBody", C("CBD5E1"), 0.5f, 0.6f);
             var darkMat = F.GetMaterial("OvenTop", C("1E293B"), 0.4f, 0.7f);
-            var heatOnMat = F.GetMaterial("OvenHeatOn", C("596164"), 0.25f, 0.5f);
+            var heatOnMat = F.GetMaterial("OvenHeatOn", C("A16445"), 0.25f, 0.5f, C("F28747") * 1.2f);
             var heatOffMat = F.GetMaterial("OvenHeatOff", C("333C3F"), 0.25f, 0.5f);
 
             var onVis = BuildOven(go.transform, "OnVisual", bodyMat, darkMat, heatOnMat, true);
@@ -398,7 +404,7 @@ namespace SaveEnergyEG.Editor
             F.Cyl(root.transform, "BurnerR", new Vector3(0.28f, 0.96f, -0.15f), new Vector3(0.22f, 0.02f, 0.22f), heat);
             var glass = F.GetMaterial(isOn ? "OvenWindowWarm" : "OvenWindowDark",
                 isOn ? C("644638") : C("1B252B"), 0.12f, 0.7f,
-                isOn ? C("AA6845") * 0.25f : Color.black);
+                isOn ? C("E58A4D") * .9f : Color.black);
             F.Box(root.transform, "DoorFrame", new Vector3(0f, 0.43f, -0.46f), new Vector3(0.86f, 0.57f, 0.035f), dark);
             F.Box(root.transform, "Window", new Vector3(0f, 0.43f, -0.485f), new Vector3(0.72f, 0.42f, 0.02f), glass);
             F.Box(root.transform, "DoorHandle", new Vector3(0f, 0.75f, -0.52f), new Vector3(0.64f, 0.04f, 0.07f), body);
@@ -412,7 +418,9 @@ namespace SaveEnergyEG.Editor
             }
             F.Box(root.transform, "OvenStatus", new Vector3(0f, .84f, -.515f),
                 new Vector3(.045f, .045f, .01f), F.GetMaterial(isOn ? "OvenStatusOn" : "OvenStatusOff",
-                    isOn ? C("D79261") : C("596566"), .05f, .3f));
+                    isOn ? C("F2B873") : C("596566"), .05f, .3f,
+                    isOn ? C("F2A45D") * 1.8f : Color.black));
+            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, .7f, -.6f), C("F2A768"), .5f, 2.2f);
             return root;
         }
 
@@ -460,7 +468,7 @@ namespace SaveEnergyEG.Editor
 
             var metalMat = F.GetMaterial("KettleSteel", C("E2E8F0"), 0.7f, 0.8f);
             var darkMat = F.GetMaterial("MetalDark", C("1B2A30"), 0.5f, 0.5f);
-            var glowOnMat = F.GetMaterial("KettleOn", C("668F86"), 0.1f, 0.5f);
+            var glowOnMat = F.GetMaterial("KettleOn", C("9ACBBE"), 0.1f, 0.5f, C("80E0CA") * 1.8f);
             var glowOffMat = F.GetMaterial("KettleOff", C("334155"), 0.1f, 0.4f);
 
             var onVis = BuildKettle(go.transform, "OnVisual", metalMat, darkMat, glowOnMat, true);
@@ -478,6 +486,11 @@ namespace SaveEnergyEG.Editor
             F.Cyl(root.transform, "Ring", new Vector3(0f, 0.07f, 0f), new Vector3(0.38f, 0.02f, 0.38f), glow);
             F.Cyl(root.transform, "Body", new Vector3(0f, 0.28f, 0f), new Vector3(0.34f, 0.21f, 0.34f), metal);
             F.Box(root.transform, "Handle", new Vector3(0.22f, 0.30f, 0f), new Vector3(0.10f, 0.26f, 0.06f), dark);
+            F.Box(root.transform, "KettleStatus", new Vector3(0f, .085f, -.219f),
+                new Vector3(.09f, .035f, .012f), F.GetMaterial(isOn ? "KettleStatusOn" : "KettleStatusOff",
+                    isOn ? C("B8F1DC") : C("45514F"), 0f, .35f,
+                    isOn ? C("8AE7C9") * 1.8f : Color.black));
+            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, .1f, -.3f), C("8AE7C9"), .35f, 1.3f);
             return root;
         }
 
@@ -497,8 +510,8 @@ namespace SaveEnergyEG.Editor
 
             var bodyMat = F.GetMaterial("FridgeBody", C("E6F4F1"), 0.3f, 0.7f);
             var handleMat = F.GetMaterial("MetalSilver", C("94A3B8"), 0.8f, 0.8f);
-            var ledOnMat = F.GetMaterial("FridgeLedOn", C("85B5A7"), 0f, 0.5f);
-            var ledOffMat = F.GetMaterial("FridgeLedOff", C("855F5F"), 0f, 0.4f);
+            var ledOnMat = F.GetMaterial("FridgeLedOn", C("A9DFCE"), 0f, 0.5f, C("9BE9D3") * 1.7f);
+            var ledOffMat = F.GetMaterial("FridgeLedOff", C("53605E"), 0f, 0.4f);
 
             var onVis = BuildFridge(go.transform, "OnVisual", bodyMat, handleMat, ledOnMat, true);
             var offVis = BuildFridge(go.transform, "OffVisual", bodyMat, handleMat, ledOffMat, false);
@@ -515,7 +528,11 @@ namespace SaveEnergyEG.Editor
             F.Box(root.transform, "Seam", new Vector3(0f, 1.32f, -0.495f), new Vector3(1.16f, 0.03f, 0.02f), handle);
             F.Box(root.transform, "HandleTop", new Vector3(-0.38f, 1.62f, -0.52f), new Vector3(0.06f, 0.38f, 0.05f), handle);
             F.Box(root.transform, "HandleBot", new Vector3(-0.38f, 0.92f, -0.52f), new Vector3(0.06f, 0.56f, 0.05f), handle);
-            F.Box(root.transform, "StatusPanel", new Vector3(0.28f, 1.56f, -0.50f), new Vector3(0.24f, 0.12f, 0.02f), led);
+            F.Box(root.transform, "StatusPanel", new Vector3(.28f, 1.56f, -.50f),
+                new Vector3(.30f, .17f, .025f), F.GetMaterial("FridgeStatusBezel", C("34464A"), .1f, .5f));
+            foreach (float x in new[] { .22f, .31f })
+                F.Box(root.transform, "TemperatureReadout", new Vector3(x, 1.56f, -.518f),
+                    new Vector3(.055f, .085f, .012f), led);
             return root;
         }
 
