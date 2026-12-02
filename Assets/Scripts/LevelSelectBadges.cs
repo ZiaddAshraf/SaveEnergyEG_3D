@@ -43,7 +43,7 @@ namespace SaveEnergyEG
             var kicker = content.Find("Kicker")?.GetComponent<TMP_Text>();
             if (kicker != null && totalStars > 0)
             {
-                kicker.text = $"YOUR HOME. YOUR CHALLENGE.   •   TOTAL STARS: {totalStars} / 9";
+                kicker.text = $"YOUR HOME. YOUR CHALLENGE.   •   TOTAL STARS: {totalStars} / 15";
             }
 
             ApplyCard(content, "Level1Card", 0);
