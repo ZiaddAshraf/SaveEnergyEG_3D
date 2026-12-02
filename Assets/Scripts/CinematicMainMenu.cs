@@ -75,6 +75,8 @@ namespace SaveEnergyEG
 
         private void Start()
         {
+            if (versionText != null)
+                versionText.text = "SAVE ENERGY EG  •  v" + Application.version;
             InitializeMenu();
             GameAudio.OnMuteChanged += RefreshAudioText;
             RefreshAudioText(GameAudio.IsMuted);

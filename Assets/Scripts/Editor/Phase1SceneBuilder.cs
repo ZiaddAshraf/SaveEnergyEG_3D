@@ -396,7 +396,7 @@ namespace SaveEnergyEG.Editor
 
             // BOTTOM BAR: Hints & Version
             var hints = Label(content, "ControlHints", "[W / S] or [↑ / ↓] NAVIGATE    [ENTER / SPACE] SELECT    [M] AUDIO    [ESC] SETTINGS", -200, -385, 980, 30, 14, Hex("8A8376"), false);
-            var ver = Label(content, "VersionLabel", "SAVE ENERGY EG  •  v1.0.0 CINEMATIC EDITION", 460, -385, 480, 30, 13, Hex("5E584E"), false, TextAlignmentOptions.Right);
+            var ver = Label(content, "VersionLabel", "SAVE ENERGY EG", 460, -385, 480, 30, 13, Hex("5E584E"), false, TextAlignmentOptions.Right);
 
             // Create Cinematic How-To-Play Dialog Modal
             CreateHelp();
