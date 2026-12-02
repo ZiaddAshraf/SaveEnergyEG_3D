@@ -84,11 +84,11 @@ namespace SaveEnergyEG.Editor
             for (int variant = 0; variant < 3; variant++)
             {
                 var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, variant));
-                if ((run.Spec.OnMask & (1 << 5)) == 0 || run.Spec.Seconds != 60)
-                    return Fail(report, "A hard-room preset must keep the aquarium pump on with a 60-second timer.");
+                if ((run.Spec.OnMask & ((1 << 5) | (1 << 6))) != ((1 << 5) | (1 << 6)) || run.Spec.Seconds != 60)
+                    return Fail(report, "A hard-room preset must keep the fan and aquarium pump on with a 60-second timer.");
                 for (int index = 0; index < names.Length; index++)
                     if ((run.Spec.OffMask & (1 << index)) != 0) run.Toggle(index, index + 1);
-                if (!run.CanFinish || run.CurrentLoad < 8)
+                if (!run.CanFinish || run.CurrentLoad < 26)
                     return Fail(report, "Hard-room objectives cannot be finished safely.");
             }
             report.AppendLine("[PASS] All three hard-room variants have a safe, order-free finish.");

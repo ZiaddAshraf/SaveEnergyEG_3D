@@ -52,9 +52,9 @@ namespace SaveEnergyEG
                 new MissionSpec("L2_Closed", "Kitchen closed", "Four idle devices OFF · Fridge ON · 45s limit", "A safe kitchen still needs refrigeration.", 1, 2, 45, 1|2|4|8, 16, 0, MissionBonus.NeverEssentialOff, MissionBonus.FinishUnder, bonusBSeconds:100)
             },
             {
-                new MissionSpec("L3_Campaign", "Safe bedtime", "Seven idle devices OFF · Aquarium pump ON · 60s limit", "Use the TV remote, unplug the fan, and switch off the AC; leave the aquarium pump running for the fish.", 2, 0, 60, 1|2|4|8|16|64|128, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:140),
-                new MissionSpec("L3_Screens", "Reading time", "Main light, screens, fan and AC OFF · Bedside lamp and pump ON", "Keep the bedside lamp for reading and the aquarium pump for the fish.", 2, 1, 60, 1|4|8|16|64|128, 2|32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:130),
-                new MissionSpec("L3_Quiet", "Empty bedroom", "Seven idle devices OFF · Aquarium pump ON · 60s limit", "An empty room needs no cooling, fan, lights, or screens, but living things still need care.", 2, 2, 60, 1|2|4|8|16|64|128, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120)
+                new MissionSpec("L3_Campaign", "Safe bedtime", "Six idle devices OFF · Fan and aquarium pump ON · 60s limit", "Use the TV remote and switch off the AC; keep the fan ventilating the room and the aquarium pump running for the fish.", 2, 0, 60, 1|2|4|8|16|128, 32|64, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:140),
+                new MissionSpec("L3_Screens", "Reading time", "Main light, screens and AC OFF · Bedside lamp, fan and pump ON", "Keep the bedside lamp for reading, the fan for airflow and the aquarium pump for the fish.", 2, 1, 60, 1|4|8|16|128, 2|32|64, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:130),
+                new MissionSpec("L3_Quiet", "Quiet bedroom", "Six idle devices OFF · Fan and aquarium pump ON · 60s limit", "Leave the fan circulating air and the aquarium pump running; turn off the unused lights, screens, charger and AC.", 2, 2, 60, 1|2|4|8|16|128, 32|64, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120)
             }
         };
 
@@ -79,7 +79,7 @@ namespace SaveEnergyEG
         public int Combo => combo;
         public int Mistakes => mistakes;
         public int ComboPoints => comboAward;
-        public bool EssentialAtRisk => (Spec.Room == 1 && !on[4]) || (Spec.Room == 2 && !on[5]);
+        public bool EssentialAtRisk => (Spec.Room == 1 && !on[4]) || (Spec.Room == 2 && (!on[5] || !on[6]));
         public int InitialLoad { get; private set; }
         public int TargetMaxLoad { get { int value = InitialLoad; for (int i = 0; i < units.Length; i++) if ((Spec.OffMask & (1 << i)) != 0) value -= units[i]; return value; } }
         public int CurrentLoad { get { int value = 0; for (int i = 0; i < on.Length; i++) if (on[i]) value += units[i]; return value; } }

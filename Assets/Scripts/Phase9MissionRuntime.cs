@@ -135,7 +135,7 @@ namespace SaveEnergyEG
             if (essentialAtRisk)
                 return room == 1
                     ? "Food still needs cooling. Turn the refrigerator back ON and save energy elsewhere."
-                    : "The fish need oxygen. Plug the aquarium pump back in and switch off idle devices instead.";
+                    : "Keep the fan on for airflow and the aquarium pump on for the fish. Restore either one you switched off.";
             if (isOn)
                 return "Device restored. Check the mission objective before leaving it ON.";
             if (room == 0)
@@ -155,7 +155,7 @@ namespace SaveEnergyEG
             if (index == 5) return "Keep the aquarium pump running so the fish have oxygen.";
             if (index == 2) return "The computer uses 50 modeled units. Use the tower power button when it is idle.";
             if (index == 3) return "Use the remote on the bed bench to turn off the unused television.";
-            if (index == 6) return "Turn the bedroom fan off at its wall plug when nobody needs airflow.";
+            if (index == 6) return "Keep the bedroom fan plugged in so it ventilates the room.";
             if (index == 7) return "Switch the air conditioner off at its wall switch when the room is empty.";
             if (index == 4) return "The idle charger is a smaller modeled load. Unplug it at the wall socket.";
             if (index == 1) return "Use the bedside lamp's own switch when it is no longer needed.";

@@ -85,11 +85,11 @@ namespace SaveEnergyEG.Editor
             run.Toggle(1, 1);
             Assert.That(run.CompletedCount, Is.EqualTo(1));
             run.Toggle(2, 2); run.Toggle(3, 3); run.Toggle(4, 4); run.Toggle(0, 5);
-            run.Toggle(6, 6); run.Toggle(7, 7);
+            run.Toggle(7, 7);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.Remaining, Is.EqualTo(60f));
             Assert.That(run.Mistakes, Is.Zero);
-            Assert.That(run.CurrentLoad, Is.EqualTo(8)); // Only the aquarium pump remains on.
+            Assert.That(run.CurrentLoad, Is.EqualTo(26)); // Fan and aquarium pump remain on.
             Assert.That(run.TryFinish(), Is.True);
         }
 
@@ -99,7 +99,7 @@ namespace SaveEnergyEG.Editor
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 2));
             run.Toggle(1, 1);
             run.Toggle(0, 2); run.Toggle(2, 3); run.Toggle(3, 4); run.Toggle(4, 5);
-            run.Toggle(6, 6); run.Toggle(7, 7);
+            run.Toggle(7, 7);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.TryFinish(), Is.True);
             Assert.That(run.Mistakes, Is.Zero);
@@ -110,7 +110,7 @@ namespace SaveEnergyEG.Editor
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 1));
             run.Toggle(4, 1); run.Toggle(0, 2); run.Toggle(3, 3); run.Toggle(2, 4);
-            run.Toggle(6, 5); run.Toggle(7, 6);
+            run.Toggle(7, 6);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.Mistakes, Is.Zero);
             Assert.That(run.IsOn(1), Is.True);
@@ -125,11 +125,29 @@ namespace SaveEnergyEG.Editor
             Assert.That(run.EssentialAtRisk, Is.True);
             Assert.That(run.Mistakes, Is.EqualTo(1));
             run.Toggle(0, 2); run.Toggle(1, 3); run.Toggle(2, 4); run.Toggle(3, 5); run.Toggle(4, 6);
-            run.Toggle(6, 7); run.Toggle(7, 8);
+            run.Toggle(7, 8);
             Assert.That(run.CanFinish, Is.False);
             run.Toggle(5, 7);
             Assert.That(run.CanFinish, Is.True);
-            Assert.That(run.CurrentLoad, Is.EqualTo(8));
+            Assert.That(run.CurrentLoad, Is.EqualTo(26));
+        }
+
+        [Test]
+        public void BedroomFanMustRemainOnInEveryVariant()
+        {
+            for (int variant = 0; variant < 3; variant++)
+            {
+                var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, variant));
+                Assert.That(run.Spec.OnMask & (1 << 6), Is.Not.Zero);
+                run.Toggle(6, 1);
+                Assert.That(run.Mistakes, Is.EqualTo(1));
+                Assert.That(run.EssentialAtRisk, Is.True);
+                for (int i = 0; i < 8; i++)
+                    if ((run.Spec.OffMask & (1 << i)) != 0) run.Toggle(i, 2);
+                Assert.That(run.CanFinish, Is.False);
+                run.Toggle(6, 3);
+                Assert.That(run.CanFinish, Is.True);
+            }
         }
 
         [Test]
