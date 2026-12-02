@@ -48,6 +48,19 @@ namespace SaveEnergyEG.Editor
             Debug.Log("[Save Energy EG 3D] Bedroom 3D diorama scene built and saved successfully!");
         }
 
+        public static void BuildAndVerify()
+        {
+            Build();
+            BedroomVerificationTest.VerifyAll();
+            Phase9MissionRulesTests.VerifyAll();
+        }
+
+        public static void BuildVerifyAndWindows()
+        {
+            BuildAndVerify();
+            CommandLineBuild.BuildWindows();
+        }
+
         private static void LoadAssets()
         {
             font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
@@ -115,7 +128,7 @@ namespace SaveEnergyEG.Editor
             T(titleCard, "Title", "Bedroom", 0, -9, 230, 26, 20, Navy, true, TextAlignmentOptions.Center);
 
             var missionCard = P(hud, "MissionCard", -160, 2, 380, 56, Color.white);
-            var missionLabel = T(missionCard, "MissionText", "Devices Switched Off: 0 / 5", 0, 0, 360, 36, 15, Navy, true, TextAlignmentOptions.Center);
+            var missionLabel = T(missionCard, "MissionText", "Devices Switched Off: 0 / 7", 0, 0, 360, 36, 15, Navy, true, TextAlignmentOptions.Center);
             Set(level, "missionProgressText", missionLabel);
 
             Stat(hud, "Score", "SCORE", "scoreText", 120);
@@ -175,21 +188,26 @@ namespace SaveEnergyEG.Editor
 
             BuildBedroomFurniture(furnRoot.transform);
 
-            // 4. 5 Interactive Appliances
+            // 4. Eight interactive appliances. The pump must stay on.
             var appRoot = new GameObject("Appliances");
             appRoot.transform.SetParent(world.transform, false);
 
-            var appliances = new EnergyAppliance[6];
+            var appliances = new EnergyAppliance[8];
             appliances[0] = CreateBedroomCeilingLight(appRoot.transform, new Vector3(0f, 2.28f, 3.04f));
             appliances[1] = CreateBedsideLamp(appRoot.transform, new Vector3(-2.85f, .65f, 2.3f));
             appliances[2] = CreateComputer(appRoot.transform, new Vector3(4.2f, .78f, 2.2f));
-            appliances[3] = CreateBedroomTV(appRoot.transform, new Vector3(6.6f, .55f, -2.5f));
+            appliances[3] = CreateBedroomTV(appRoot.transform, new Vector3(-4.6f, .55f, -2.75f));
             appliances[4] = CreatePhoneCharger(appRoot.transform, new Vector3(-6.35f, .65f, 2.3f));
             appliances[5] = CreateAquariumPump(appRoot.transform, new Vector3(6.8f, .8f, 2.25f));
+            appliances[6] = CreateBedroomFan(appRoot.transform, new Vector3(6.35f, 0f, -2.65f));
+            appliances[7] = CreateBedroomAC(appRoot.transform, new Vector3(7.88f, 2.25f, -.2f));
 
             ApplianceControlPlacement.WallSwitch(appliances[0], new Vector3(7.98f, 1.15f, -3.65f), 90f);
             ApplianceControlPlacement.WallPlug(appliances[4], new Vector3(-7.98f, .8f, 2.3f), -90f, true);
             ApplianceControlPlacement.WallPlug(appliances[5], new Vector3(7.98f, .85f, 2.25f), 90f, true);
+            ApplianceControlPlacement.RemoteControl(appliances[3], new Vector3(-4.6f, .77f, -.25f));
+            ApplianceControlPlacement.WallPlug(appliances[6], new Vector3(7.98f, .68f, -2.65f), 90f, true);
+            ApplianceControlPlacement.WallSwitch(appliances[7], new Vector3(7.98f, 1.18f, -1.25f), 90f);
 
             var serializedLevel = new SerializedObject(level);
             var arrayProp = serializedLevel.FindProperty("appliances");
@@ -268,9 +286,9 @@ namespace SaveEnergyEG.Editor
             F.Box(parent, "PinboardNote", new Vector3(2.1f, 1.86f, 3.005f),
                 new Vector3(.48f, .4f, .012f), cream);
 
-            F.CreateCabinetStand(parent, "TVConsole", new Vector3(6.6f, 0f, -2.5f),
+            F.CreateCabinetStand(parent, "TVConsole", new Vector3(-4.6f, 0f, -2.75f),
                 new Vector3(1.72f, .55f, .75f), C("765942"), C("B58B68"));
-            F.Box(parent, "TVConsoleShelf", new Vector3(6.6f, .25f, -2.91f),
+            F.Box(parent, "TVConsoleShelf", new Vector3(-4.6f, .25f, -2.32f),
                 new Vector3(1.55f, .035f, .04f), shadow);
             F.CreateCabinetStand(parent, "AquariumCabinet", new Vector3(6.8f, 0f, 2.25f),
                 new Vector3(1.42f, .8f, .9f), C("415D5B"), C("B58B68"));
@@ -287,8 +305,8 @@ namespace SaveEnergyEG.Editor
                 new Vector3(-2.85f, .7f, 3.12f), false);
             AddFixedCord(parent, "ComputerCord", new Vector3(4.7f, .83f, 2.48f),
                 new Vector3(4.7f, .72f, 3.12f), false);
-            AddFixedCord(parent, "TelevisionCord", new Vector3(6.6f, .62f, -2.22f),
-                new Vector3(7.97f, .52f, -2.22f), true);
+            AddFixedCord(parent, "TelevisionCord", new Vector3(-4.6f, .58f, -3.08f),
+                new Vector3(-4.6f, .47f, -4.79f), false);
         }
 
         private static void AddFixedCord(Transform parent, string name, Vector3 from, Vector3 socket, bool onEastWall)
@@ -475,6 +493,7 @@ namespace SaveEnergyEG.Editor
             var go = new GameObject("Television");
             go.transform.SetParent(parent, false);
             go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // Face the bed on the north side.
 
             var trig = go.AddComponent<SphereCollider>();
             trig.radius = 1.85f;
@@ -505,10 +524,91 @@ namespace SaveEnergyEG.Editor
                 F.Box(root.transform, "TVSun", new Vector3(.3f, .57f, -.061f),
                     new Vector3(.12f, .12f, .012f), F.GetMaterial("BedroomTVSun", C("F6D99A"), 0f, .25f, C("F6D99A") * .4f));
             }
-            F.Box(root.transform, "TelevisionPowerButton", new Vector3(.53f, .13f, -.055f),
-                new Vector3(.045f, .025f, .012f), F.GetMaterial(isOn ? "BedroomTvButtonOn" : "BedroomTvButtonOff",
-                    isOn ? C("82978D") : C("4D5A5C"), .1f, .35f));
             if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 0.48f, -0.5f), C("66D9FF"), 2.0f, 4.5f);
+            return root;
+        }
+
+        private static EnergyAppliance CreateBedroomFan(Transform parent, Vector3 pos)
+        {
+            var go = new GameObject("BedroomFan");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var trigger = go.AddComponent<SphereCollider>();
+            trigger.radius = 1.8f;
+            trigger.isTrigger = true;
+            var body = F.GetMaterial("BedroomFanBody", C("E6E9E4"), .15f, .5f);
+            var metal = F.GetMaterial("BedroomFanMetal", C("344950"), .45f, .55f);
+            var spinning = F.GetMaterial("BedroomFanBladeOn", C("84D8DE"), .1f, .55f, C("6BCBD4") * .3f);
+            var still = F.GetMaterial("BedroomFanBladeOff", C("B6C5C5"), .1f, .4f);
+            var on = BuildBedroomFan(go.transform, "OnVisual", body, metal, spinning, true, out var rotor);
+            var off = BuildBedroomFan(go.transform, "OffVisual", body, metal, still, false, out _);
+            off.SetActive(false);
+            var appliance = WireAppliance(go, "Electric Fan", 18, on, off, Vector3.up);
+            F.SetField(appliance, "rotatingPart", rotor);
+            F.SetField(appliance, "rotationAxis", Vector3.forward);
+            F.SetField(appliance, "rotationSpeed", 480f);
+            return appliance;
+        }
+
+        private static GameObject BuildBedroomFan(Transform parent, string name, Material body, Material metal,
+            Material blade, bool isOn, out Transform rotor)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            F.Cyl(root.transform, "WeightedBase", new Vector3(0f, .06f, 0f), new Vector3(.5f, .06f, .5f), body);
+            F.Cyl(root.transform, "AdjustablePole", new Vector3(0f, .57f, 0f), new Vector3(.055f, .51f, .055f), metal);
+            F.Box(root.transform, "Motor", new Vector3(0f, 1.1f, .1f), new Vector3(.26f, .25f, .28f), metal);
+            var rotorRoot = new GameObject("Rotor").transform;
+            rotorRoot.SetParent(root.transform, false);
+            rotorRoot.localPosition = new Vector3(0f, 1.1f, -.1f);
+            for (int i = 0; i < 3; i++)
+            {
+                var arm = new GameObject("BladeArm").transform;
+                arm.SetParent(rotorRoot, false);
+                arm.localRotation = Quaternion.Euler(0f, 0f, i * 120f);
+                F.Box(arm, "Blade", new Vector3(0f, .22f, 0f), new Vector3(.19f, .38f, .025f), blade);
+            }
+            F.Cyl(rotorRoot, "Hub", Vector3.zero, new Vector3(.13f, .035f, .13f), metal)
+                .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            for (int i = 0; i < 12; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 12f;
+                var guard = F.Box(root.transform, "SafetyGuard", new Vector3(Mathf.Sin(angle) * .43f,
+                    1.1f + Mathf.Cos(angle) * .43f, -.24f), new Vector3(.18f, .022f, .022f), body);
+                guard.transform.localRotation = Quaternion.Euler(0f, 0f, -angle * Mathf.Rad2Deg);
+            }
+            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 1.1f, -.3f), C("9CE7E3"), .65f, 2f);
+            rotor = rotorRoot;
+            return root;
+        }
+
+        private static EnergyAppliance CreateBedroomAC(Transform parent, Vector3 pos)
+        {
+            var go = new GameObject("BedroomAirConditioner");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            var trigger = go.AddComponent<SphereCollider>();
+            trigger.radius = 2f;
+            trigger.isTrigger = true;
+            var shell = F.GetMaterial("BedroomACShell", C("F2F0E9"), .08f, .55f);
+            var ventOn = F.GetMaterial("BedroomACVentOn", C("82DBE4"), .05f, .5f, C("59CBDC") * .9f);
+            var ventOff = F.GetMaterial("BedroomACVentOff", C("798B8C"), .05f, .3f);
+            var on = BuildBedroomAC(go.transform, "OnVisual", shell, ventOn, true);
+            var off = BuildBedroomAC(go.transform, "OffVisual", shell, ventOff, false);
+            off.SetActive(false);
+            return WireAppliance(go, "Air Conditioner", 60, on, off, Vector3.down * .4f);
+        }
+
+        private static GameObject BuildBedroomAC(Transform parent, string name, Material shell, Material vent, bool isOn)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            F.Box(root.transform, "Housing", Vector3.zero, new Vector3(1.55f, .46f, .34f), shell);
+            F.Box(root.transform, "AirOutlet", new Vector3(0f, -.16f, -.19f), new Vector3(1.35f, .09f, .035f), vent);
+            F.Box(root.transform, "PowerIndicator", new Vector3(.58f, .09f, -.19f),
+                new Vector3(.055f, .055f, .012f), vent);
+            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, -.26f, -.38f), C("A8EDF0"), 1.4f, 3f);
             return root;
         }
 

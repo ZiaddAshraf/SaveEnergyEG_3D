@@ -18,7 +18,6 @@ namespace SaveEnergyEG
         public int EarnedXp { get; private set; }
         private Phase9GameUI view;
         private PlayerController player;
-        private BedroomExit bedroomExit;
         private bool endShown;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -65,12 +64,6 @@ namespace SaveEnergyEG
             Run = new Phase9MissionRules(Phase9MissionCatalog.Get(Room, variant), units);
             for (int i = 0; i < Devices.Length; i++) Devices[i].Initialize(this);
             player = FindAnyObjectByType<PlayerController>();
-            if (Room == 2)
-            {
-                var exit = new GameObject("Bedroom Exit");
-                exit.transform.position = new Vector3(2.8f, 0f, -4.82f);
-                bedroomExit = exit.AddComponent<BedroomExit>();
-            }
             Current = this;
             view = Phase9GameUI.Create(this);
             LastFeedback = Run.UnmetDescription;
@@ -94,7 +87,7 @@ namespace SaveEnergyEG
             {
                 bool finishPressed = (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame) ||
                     (Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame);
-                if (Run.CanFinish && (bedroomExit != null || finishPressed))
+                if (Run.CanFinish && finishPressed)
                     FinishMission();
             }
         }
@@ -113,11 +106,6 @@ namespace SaveEnergyEG
             LearningTip = TipFor(Room, index, Run.IsOn(index), Run.EssentialAtRisk, LastFeedback);
             if (!Run.IsOn(index) && !Run.EssentialAtRisk && LastFeedback.StartsWith("Good choice"))
                 LastFeedback = ContextFor(Room, index) + " · " + LastFeedback;
-            if (bedroomExit != null)
-            {
-                bedroomExit.SetOpen(Run.CanFinish);
-                if (Run.CanFinish) LastFeedback = "Exit open! Go to the south wall.";
-            }
             if (Run.IsOn(index))
                 appliance.ShowSwitchedOn(index == 4 && Room == 1 ? "+10 RESTORED! FOOD SAFE" : "RESTORED",
                     isMistake ? new Color32(255, 123, 107, 255) : new Color32(185, 225, 160, 255), isMistake);
@@ -126,7 +114,7 @@ namespace SaveEnergyEG
                     isMistake ? new Color32(255, 123, 107, 255) : new Color32(185, 228, 114, 255), isMistake);
             Debug.Log("[Phase9] " + appliance.ApplianceName + "=" + (Run.IsOn(index) ? "ON" : "OFF") +
                 " score=" + Run.Score + " load=" + Run.CurrentLoad + " feedback=" + LastFeedback);
-            if (Run.Spec.Variant == 0 && Room != 2 && Run.CanFinish)
+            if (Run.CanFinish && (Room == 2 || Run.Spec.Variant == 0))
             {
                 FinishMission();
                 return;
@@ -165,7 +153,9 @@ namespace SaveEnergyEG
             }
             if (index == 5) return "Keep the aquarium pump running so the fish have oxygen.";
             if (index == 2) return "The computer uses 50 modeled units. Use the tower power button when it is idle.";
-            if (index == 3) return "The unused television adds 35 modeled units to this room.";
+            if (index == 3) return "Use the remote on the bed bench to turn off the unused television.";
+            if (index == 6) return "Turn the bedroom fan off at its wall plug when nobody needs airflow.";
+            if (index == 7) return "Switch the air conditioner off at its wall switch when the room is empty.";
             if (index == 4) return "The idle charger is a smaller modeled load. Unplug it at the wall socket.";
             if (index == 1) return "Use the bedside lamp's own switch when it is no longer needed.";
             return "Use the wall switch for the main light; the bedside lamp is enough for reading.";
@@ -173,7 +163,6 @@ namespace SaveEnergyEG
 
         public void FinishMission()
         {
-            if (bedroomExit != null && (player == null || !bedroomExit.Contains(player.transform.position))) return;
             if (Run == null || Time.timeScale == 0f || !Run.TryFinish()) return;
             EarnedXp = Phase9Progress.RecordWin(Run);
             ShowEnd();

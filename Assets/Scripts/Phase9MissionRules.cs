@@ -26,16 +26,16 @@ namespace SaveEnergyEG
     public static class Phase9MissionCatalog
     {
         // Device order: Living TV, Light, Fan, AC; Kitchen Microwave, Oven, Light, Kettle, Fridge;
-        // Bedroom Main Light, Bedside, Computer, TV, Charger, Aquarium Pump.
+        // Bedroom Main Light, Bedside, Computer, TV, Charger, Aquarium Pump, Fan, AC.
         public static readonly string[][] DeviceNames =
         {
             new[] { "Television", "Ceiling Light", "Electric Fan", "Air Conditioner" },
             new[] { "Microwave", "Oven", "Kitchen Light", "Electric Kettle", "Refrigerator" },
-            new[] { "Bedroom Main Light", "Bedside Lamp", "Computer", "Television", "Phone Charger", "Aquarium Pump" }
+            new[] { "Bedroom Main Light", "Bedside Lamp", "Computer", "Television", "Phone Charger", "Aquarium Pump", "Electric Fan", "Air Conditioner" }
         };
         public static readonly int[][] Units =
         {
-            new[] { 20, 10, 15, 55 }, new[] { 25, 45, 10, 20, 40 }, new[] { 15, 10, 50, 35, 10, 8 }
+            new[] { 20, 10, 15, 55 }, new[] { 25, 45, 10, 20, 40 }, new[] { 15, 10, 50, 35, 10, 8, 18, 60 }
         };
         public static readonly string[] RoomNames = { "Living Room", "Kitchen", "Bedroom" };
 
@@ -52,9 +52,9 @@ namespace SaveEnergyEG
                 new MissionSpec("L2_Closed", "Kitchen closed", "Four idle devices OFF · Fridge ON · Bonus under 100s", "A safe kitchen still needs refrigeration.", 1, 2, 0, 1|2|4|8, 16, 0, MissionBonus.NeverEssentialOff, MissionBonus.FinishUnder, bonusBSeconds:100)
             },
             {
-                new MissionSpec("L3_Campaign", "Safe bedtime", "Five idle devices OFF · Aquarium pump ON · Exit · Bonus under 110s", "Unplug idle devices, but leave the aquarium pump running for the fish.", 2, 0, 0, 1|2|4|8|16, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:110),
-                new MissionSpec("L3_Screens", "Reading time", "Main light and screens OFF · Bedside lamp and pump ON · Exit", "Use the bedside lamp for reading; keep the aquarium pump running.", 2, 1, 0, 1|4|8|16, 2|32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:100),
-                new MissionSpec("L3_Quiet", "Empty bedroom", "Five idle devices OFF · Aquarium pump ON · Exit · Bonus under 90s", "An empty room needs no lights or screens, but living things still need care.", 2, 2, 0, 1|2|4|8|16, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:90)
+                new MissionSpec("L3_Campaign", "Safe bedtime", "Seven idle devices OFF · Aquarium pump ON · Bonus under 140s", "Use the TV remote, unplug the fan, and switch off the AC; leave the aquarium pump running for the fish.", 2, 0, 0, 1|2|4|8|16|64|128, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:140),
+                new MissionSpec("L3_Screens", "Reading time", "Main light, screens, fan and AC OFF · Bedside lamp and pump ON", "Keep the bedside lamp for reading and the aquarium pump for the fish.", 2, 1, 0, 1|4|8|16|64|128, 2|32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:130),
+                new MissionSpec("L3_Quiet", "Empty bedroom", "Seven idle devices OFF · Aquarium pump ON · Bonus under 120s", "An empty room needs no cooling, fan, lights, or screens, but living things still need care.", 2, 2, 0, 1|2|4|8|16|64|128, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120)
             }
         };
 
@@ -112,7 +112,7 @@ namespace SaveEnergyEG
                     if ((Spec.OffMask & bit) != 0 && on[i]) return "Turn " + name + " OFF.";
                     if ((Spec.OnMask & bit) != 0 && !on[i]) return "Keep " + name + " ON.";
                 }
-                return Spec.Room == 2 ? "Enter the south exit." : "Complete the safe final state.";
+                return "Complete the safe final state.";
             }
         }
         public bool BonusAComplete => EvaluateBonus(Spec.BonusA, Spec.BonusADevice, Spec.BonusAOther, Spec.BonusASeconds);

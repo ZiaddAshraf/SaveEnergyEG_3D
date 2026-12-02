@@ -126,7 +126,7 @@ namespace SaveEnergyEG
             var run = mission.Run;
             if (run == null) return;
             progress.text = run.CompletedCount + " / " + run.TargetCount + "  ·  " +
-                (run.Won ? "Mission complete" : run.CanFinish ? (mission.Room == 2 ? "Enter the south door" : "Press F to finish") : run.UnmetDescription);
+                (run.Won ? "Mission complete" : run.CanFinish ? "Press F to finish" : run.UnmetDescription);
             progress.color = run.EssentialAtRisk ? Danger : Muted;
             score.text = run.Score.ToString();
             RefreshTimer();

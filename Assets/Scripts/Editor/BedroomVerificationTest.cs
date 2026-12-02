@@ -39,8 +39,8 @@ namespace SaveEnergyEG.Editor
 
             var root = GameObject.Find("Appliances");
             var devices = root == null ? null : root.GetComponentsInChildren<EnergyAppliance>();
-            if (devices == null || devices.Length != 6)
-                return Fail(report, "Expected six interactive bedroom devices.");
+            if (devices == null || devices.Length != 8)
+                return Fail(report, "Expected eight interactive bedroom devices.");
             var names = Phase9MissionCatalog.DeviceNames[2];
             foreach (var name in names)
             {
@@ -48,16 +48,27 @@ namespace SaveEnergyEG.Editor
                 if (device == null || device.transform.Find("OnVisual") == null || device.transform.Find("OffVisual") == null)
                     return Fail(report, "Missing on/off visuals for " + name + ".");
             }
-            report.AppendLine("[PASS] Six devices with distinct on/off visuals.");
+            report.AppendLine("[PASS] Eight devices with distinct on/off visuals.");
 
             if (!HasControl("BedroomCeilingLight", "WallSwitch") ||
                 !HasControl("PhoneCharger", "WallSocket") ||
                 !HasControl("AquariumPump", "WallSocket") ||
                 !HasStateControl("BedsideLamp", "LampBaseSwitch") ||
                 !HasStateControl("Computer", "ComputerPowerButton") ||
-                !HasStateControl("Television", "TelevisionPowerButton"))
+                !HasControl("Television", "TelevisionRemote") ||
+                !HasControl("BedroomFan", "WallSocket") ||
+                !HasControl("BedroomAirConditioner", "WallSwitch"))
                 return Fail(report, "A device is missing its physical switch, button, or plug.");
             report.AppendLine("[PASS] Controls are attached to wall fixtures or device housings.");
+            var bed = GameObject.Find("Bed");
+            var tv = GameObject.Find("Television");
+            if (bed == null || tv == null || tv.transform.Find("OnVisual") == null ||
+                tv.transform.Find("OnVisual").position.z >= bed.transform.position.z ||
+                Vector3.Dot(tv.transform.forward, Vector3.forward) >= -.5f)
+                return Fail(report, "The television is not positioned in front of the bed and facing it.");
+            if (GameObject.Find("Bedroom Exit") != null)
+                return Fail(report, "The third room must have no exit door.");
+            report.AppendLine("[PASS] Television faces the bed; remote control is on the bench; no exit door.");
 
             for (int variant = 0; variant < 3; variant++)
             {

@@ -85,6 +85,7 @@ namespace SaveEnergyEG.Editor
             run.Toggle(1, 1);
             Assert.That(run.CompletedCount, Is.EqualTo(1));
             run.Toggle(2, 2); run.Toggle(3, 3); run.Toggle(4, 4); run.Toggle(0, 5);
+            run.Toggle(6, 6); run.Toggle(7, 7);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.Remaining, Is.Zero);
             Assert.That(run.Mistakes, Is.Zero);
@@ -98,6 +99,7 @@ namespace SaveEnergyEG.Editor
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 2));
             run.Toggle(1, 1);
             run.Toggle(0, 2); run.Toggle(2, 3); run.Toggle(3, 4); run.Toggle(4, 5);
+            run.Toggle(6, 6); run.Toggle(7, 7);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.TryFinish(), Is.True);
             Assert.That(run.Mistakes, Is.Zero);
@@ -108,6 +110,7 @@ namespace SaveEnergyEG.Editor
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 1));
             run.Toggle(4, 1); run.Toggle(0, 2); run.Toggle(3, 3); run.Toggle(2, 4);
+            run.Toggle(6, 5); run.Toggle(7, 6);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.Mistakes, Is.Zero);
             Assert.That(run.IsOn(1), Is.True);
@@ -122,6 +125,7 @@ namespace SaveEnergyEG.Editor
             Assert.That(run.EssentialAtRisk, Is.True);
             Assert.That(run.Mistakes, Is.EqualTo(1));
             run.Toggle(0, 2); run.Toggle(1, 3); run.Toggle(2, 4); run.Toggle(3, 5); run.Toggle(4, 6);
+            run.Toggle(6, 7); run.Toggle(7, 8);
             Assert.That(run.CanFinish, Is.False);
             run.Toggle(5, 7);
             Assert.That(run.CanFinish, Is.True);
@@ -170,7 +174,7 @@ namespace SaveEnergyEG.Editor
             for (int variant = 0; variant < 3; variant++)
             {
                 var run = new Phase9MissionRules(Phase9MissionCatalog.Get(room, variant));
-                int[] order = room == 2 ? new[] { 2, 3, 4, 0, 1 } : room == 1 ? new[] { 1, 0, 3, 2 } : new[] { 3, 0, 1, 2 };
+                int[] order = room == 2 ? new[] { 2, 3, 4, 0, 1, 6, 7 } : room == 1 ? new[] { 1, 0, 3, 2 } : new[] { 3, 0, 1, 2 };
                 float at = 1;
                 foreach (int device in order)
                     if ((run.Spec.OffMask & (1 << device)) != 0) run.Toggle(device, at++);

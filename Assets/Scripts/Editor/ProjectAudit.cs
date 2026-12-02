@@ -280,7 +280,7 @@ namespace SaveEnergyEG.QA
             {
                 var run = new Phase9MissionRules(Phase9MissionCatalog.Get(room, variant));
                 run.Tick(600f);
-                int[] order = room == 2 ? new[] { 2, 3, 4, 0, 1 } : room == 1 ? new[] { 1, 0, 3, 2 } : new[] { 3, 0, 1, 2 };
+                int[] order = room == 2 ? new[] { 2, 3, 4, 0, 1, 6, 7 } : room == 1 ? new[] { 1, 0, 3, 2 } : new[] { 3, 0, 1, 2 };
                 float at = 601f;
                 foreach (int device in order)
                     if ((run.Spec.OffMask & (1 << device)) != 0) run.Toggle(device, at++);

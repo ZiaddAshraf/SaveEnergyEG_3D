@@ -27,7 +27,7 @@ namespace SaveEnergyEG.Editor
             MoveInteraction(appliance, position);
             var control = new GameObject("WallSwitch").transform;
             control.SetParent(appliance.transform, false);
-            control.localRotation = Quaternion.Euler(0f, facingY, 0f);
+            control.rotation = Quaternion.Euler(0f, facingY, 0f);
             F.Box(control, "SwitchPlate", Vector3.zero, new Vector3(.32f, .44f, .08f), Material("SwitchPlate", Plate));
             F.Box(control, "SwitchInset", new Vector3(0f, 0f, -.05f), new Vector3(.18f, .28f, .02f), Material("SwitchInset", Dark));
             AddStatePart(appliance, "OnVisual", control.rotation, "RockerOn", new Vector3(0f, .045f, -.075f), new Vector3(.13f, .14f, .06f), On);
@@ -40,7 +40,7 @@ namespace SaveEnergyEG.Editor
             MoveInteraction(appliance, position);
             var control = new GameObject("WallSocket").transform;
             control.SetParent(appliance.transform, false);
-            control.localRotation = Quaternion.Euler(0f, facingY, 0f);
+            control.rotation = Quaternion.Euler(0f, facingY, 0f);
             F.Box(control, "SocketPlate", Vector3.zero, new Vector3(.34f, .38f, .08f), Material("SocketPlate", Plate));
             F.Box(control, "SocketOpening", new Vector3(0f, 0f, -.05f), new Vector3(.17f, .18f, .02f), Material("SocketOpening", Dark));
             AddStatePart(appliance, "OnVisual", control.rotation, "PlugInserted", new Vector3(0f, 0f, -.14f), new Vector3(.16f, .14f, .18f), Dark);
@@ -53,6 +53,21 @@ namespace SaveEnergyEG.Editor
                 AddCable(appliance.transform.Find("OffVisual"), lead,
                     position + control.rotation * new Vector3(.23f, -.17f, -.25f));
             }
+        }
+
+        public static void RemoteControl(EnergyAppliance appliance, Vector3 position)
+        {
+            MoveInteraction(appliance, position);
+            var remote = new GameObject("TelevisionRemote").transform;
+            remote.SetParent(appliance.transform, false);
+            remote.position = position;
+            var body = Material("RemoteBody", Dark);
+            F.Box(remote, "RemoteCase", Vector3.zero, new Vector3(.16f, .055f, .34f), body);
+            F.Box(remote, "PowerButton", new Vector3(0f, .037f, .105f),
+                new Vector3(.055f, .012f, .055f), Material("RemotePowerButton", On));
+            for (int i = 0; i < 3; i++)
+                F.Box(remote, "RemoteKey", new Vector3(0f, .033f, .02f - i * .07f),
+                    new Vector3(.07f, .009f, .03f), Material("RemoteKey", Off));
         }
 
         private static void AddCable(Transform state, Vector3 from, Vector3 to)
