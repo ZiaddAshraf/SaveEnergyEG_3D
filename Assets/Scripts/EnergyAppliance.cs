@@ -185,13 +185,13 @@ namespace SaveEnergyEG
 
         public void SwitchOff() => Interact();
 
-        public void ShowSwitchedOff(string message = null, Color32? color = null)
+        public void ShowSwitchedOff(string message = null, Color32? color = null, bool isMistake = false)
         {
             IsOn = false;
             ApplyVisualState();
             UpdatePromptLabel();
 
-            bool isPenalty = message != null && message.Contains("PENALTY");
+            bool isPenalty = isMistake || (message != null && message.Contains("PENALTY"));
             if (isPenalty) GameAudio.PlayPenalty();
             else GameAudio.PlaySwitchOff();
 
@@ -205,18 +205,19 @@ namespace SaveEnergyEG
             ShowFloatingFeedback(text, col);
         }
 
-        public void ShowSwitchedOn(string message = null, Color32? color = null)
+        public void ShowSwitchedOn(string message = null, Color32? color = null, bool isMistake = false)
         {
             IsOn = true;
             ApplyVisualState();
             UpdatePromptLabel();
 
             bool isRestored = message != null && message.Contains("RESTORED");
-            if (isRestored) GameAudio.PlaySwitchOff();
+            if (isMistake) GameAudio.PlayPenalty();
+            else if (isRestored) GameAudio.PlaySwitchOff();
             else GameAudio.PlaySwitchOn();
 
             if (RoomAtmosphere.Current != null)
-                RoomAtmosphere.Current.TriggerApplianceFeedback(transform.position + Vector3.up * 0.6f, isRestored, !isRestored);
+                RoomAtmosphere.Current.TriggerApplianceFeedback(transform.position + Vector3.up * 0.6f, isRestored && !isMistake, isMistake || !isRestored);
 
             TriggerBounce();
 

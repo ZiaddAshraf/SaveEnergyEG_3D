@@ -107,7 +107,9 @@ namespace SaveEnergyEG
             if (Run == null || Run.Ended || Time.timeScale == 0f || appliance == null) return;
             int index = System.Array.IndexOf(Devices, appliance);
             if (index < 0) return;
+            int mistakesBefore = Run.Mistakes;
             LastFeedback = Run.Toggle(index, Run.Elapsed);
+            bool isMistake = Run.Mistakes > mistakesBefore;
             LearningTip = TipFor(Room, index, Run.IsOn(index), Run.EssentialAtRisk, LastFeedback);
             if (!Run.IsOn(index) && !Run.EssentialAtRisk && LastFeedback.StartsWith("Good choice"))
                 LastFeedback = ContextFor(Room, index) + " · " + LastFeedback;
@@ -117,10 +119,11 @@ namespace SaveEnergyEG
                 if (Run.CanFinish) LastFeedback = "Exit open! Go to the south wall.";
             }
             if (Run.IsOn(index))
-                appliance.ShowSwitchedOn(index == 4 && Room == 1 ? "+10 RESTORED! FOOD SAFE" : "RESTORED", new Color32(185, 225, 160, 255));
+                appliance.ShowSwitchedOn(index == 4 && Room == 1 ? "+10 RESTORED! FOOD SAFE" : "RESTORED",
+                    isMistake ? new Color32(255, 123, 107, 255) : new Color32(185, 225, 160, 255), isMistake);
             else
                 appliance.ShowSwitchedOff(index == 4 && Room == 1 ? "FRIDGE MUST STAY ON!" : LastFeedback,
-                    index == 4 && Room == 1 ? new Color32(255, 123, 107, 255) : new Color32(185, 228, 114, 255));
+                    isMistake ? new Color32(255, 123, 107, 255) : new Color32(185, 228, 114, 255), isMistake);
             Debug.Log("[Phase9] " + appliance.ApplianceName + "=" + (Run.IsOn(index) ? "ON" : "OFF") +
                 " score=" + Run.Score + " load=" + Run.CurrentLoad + " feedback=" + LastFeedback);
             if (Run.Spec.Variant == 0 && Room != 2 && Run.CanFinish)
