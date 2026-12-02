@@ -4,7 +4,7 @@ A short 3D Unity game about making sensible energy choices across a living room,
 
 ## Play
 
-Download the Windows release, extract the entire archive, and run `Save Energy EG.exe`. Keep the `Save Energy EG_Data` folder beside the executable.
+**[Download the Windows game (ZIP with EXE)](https://github.com/ZiaddAshraf/SaveEnergyEG_3D/releases/latest).** Extract the entire archive, then run `Save Energy EG.exe`. Keep the `Save Energy EG_Data` folder beside the executable. The repository's source-code ZIP is not the playable game.
 
 - Move: WASD or arrow keys
 - Interact with a nearby device, switch, or plug: E
