@@ -427,7 +427,7 @@ namespace SaveEnergyEG.Editor
             string[,] steps =
             {
                 { "01", "Pick Any Room", "Choose Living Room, Kitchen, or Bedroom. Each room has unique electrical loads." },
-                { "02", "Sprint & Explore", "Move with WASD / Arrows. Hold Shift to sprint and explore each room." },
+                { "02", "Explore the Room", "Move with WASD / Arrows and find the real controls for each appliance." },
                 { "03", "Switch Off Waste", "Approach glowing devices until the [E] prompt appears, then press E to shut off." },
                 { "04", "Make Smart Choices", "Switch off idle devices, but keep essential ones such as the fridge running." }
             };

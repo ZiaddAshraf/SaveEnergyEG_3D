@@ -84,7 +84,9 @@ namespace SaveEnergyEG
         public int TargetMaxLoad { get { int value = InitialLoad; for (int i = 0; i < units.Length; i++) if ((Spec.OffMask & (1 << i)) != 0) value -= units[i]; return value; } }
         public int CurrentLoad { get { int value = 0; for (int i = 0; i < on.Length; i++) if (on[i]) value += units[i]; return value; } }
         public int ActiveBasePoints { get { int count = 0; for (int i = 0; i < on.Length; i++) if ((Spec.OffMask & (1 << i)) != 0 && !on[i]) count++; return count * 50; } }
-        public int Score => Math.Max(0, ActiveBasePoints + comboAward + (Won ? (BonusAComplete ? 30 : 0) + (BonusBComplete ? 30 : 0) : 0) - penalty - mistakes * 10);
+        public int ParSeconds => Spec.BonusBSeconds > 0 ? Spec.BonusBSeconds : 120;
+        public int TimeBonus => !Won ? 0 : Math.Max(0, (int)Math.Round(200.0 * Math.Max(0.0, 1.0 - Elapsed / (ParSeconds * 2.0))));
+        public int Score => Math.Max(0, ActiveBasePoints + comboAward + (Won ? (BonusAComplete ? 30 : 0) + TimeBonus : 0) - penalty - mistakes * 10);
         public int CompletedCount { get { int count = 0; for (int i = 0; i < on.Length; i++) if ((Spec.OffMask & (1 << i)) != 0 && !on[i]) count++; return count; } }
         public int TargetCount { get { int count = 0; for (int i = 0; i < on.Length; i++) if ((Spec.OffMask & (1 << i)) != 0) count++; return count; } }
         public bool CanFinish
@@ -192,7 +194,9 @@ namespace SaveEnergyEG
             }
         }
 
-        public int Stars => !Won ? 0 : 1 + (BonusAComplete && BonusBComplete ? 1 : 0) + (mistakes == 0 && (!IsTimed || Remaining >= Spec.Seconds * .2f) ? 1 : 0);
+        // Completion, safe decisions, a clean run, then two distinct speed targets.
+        public int Stars => !Won ? 0 : 1 + (BonusAComplete ? 1 : 0) + (mistakes == 0 ? 1 : 0)
+            + (Elapsed <= ParSeconds ? 1 : 0) + (Elapsed <= ParSeconds * .65f ? 1 : 0);
         public int XpGrant => !Won ? 0 : 20 + Stars * 10 + (BonusAComplete ? 5 : 0) + (BonusBComplete ? 5 : 0);
     }
 }

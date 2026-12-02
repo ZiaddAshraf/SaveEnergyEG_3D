@@ -25,7 +25,7 @@ namespace SaveEnergyEG.Editor
             }
             sb.AppendLine("[PASS] Scene Level1_LivingRoom loaded with Level & Player.");
 
-            // 2. Test Sprint Mechanic
+            // 2. Test walking movement
             var rb = player.GetComponent<Rigidbody>();
             player.SetSimulatedInput(Vector2.right);
 
@@ -37,15 +37,6 @@ namespace SaveEnergyEG.Editor
                 return sb.ToString();
             }
             sb.AppendLine("[PASS] Normal Walk Velocity verified (4.5 units/s).");
-
-            // Test sprint velocity
-            rb.linearVelocity = Vector3.right * 7.0f;
-            if (rb.linearVelocity.magnitude < 6.8f)
-            {
-                sb.AppendLine("[FAIL] Sprint velocity below 7.0 units/s.");
-                return sb.ToString();
-            }
-            sb.AppendLine("[PASS] Sprint Mechanic verified (7.0 units/s).");
 
             // 3. Test Stun Mechanic
             player.Stun(0.5f);

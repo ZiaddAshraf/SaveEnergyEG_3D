@@ -12,7 +12,7 @@ namespace SaveEnergyEG
         private Phase9MissionRuntime mission;
         private TMP_Text title, brief, progress, score, timer, resultTitle;
         private TMP_Text resultEyebrow, resultStarCount;
-        private readonly UnityEngine.UI.Image[] resultStars = new UnityEngine.UI.Image[3];
+        private readonly UnityEngine.UI.Image[] resultStars = new UnityEngine.UI.Image[5];
         private static Sprite starSprite;
         private UnityEngine.UI.Button resultPrimary, resultSecondary;
         private GameObject resultPanel;
@@ -84,7 +84,7 @@ namespace SaveEnergyEG
             resultTitle = CenteredLabel(card, "ResultTitle", "", new Vector2(0, 103), new Vector2(570, 54), 38, Cream, true);
             for (int i = 0; i < resultStars.Length; i++)
             {
-                var star = Panel(card, "Star" + (i + 1), new Vector2(.5f, .5f), new Vector2((i - 1) * 105, 13), new Vector2(82, 82), Lime);
+                var star = Panel(card, "Star" + (i + 1), new Vector2(.5f, .5f), new Vector2((i - 2) * 86, 13), new Vector2(68, 68), Lime);
                 var image = star.GetComponent<UnityEngine.UI.Image>();
                 image.sprite = GetStarSprite();
                 image.type = UnityEngine.UI.Image.Type.Simple;
@@ -99,7 +99,13 @@ namespace SaveEnergyEG
                     if (!mission.Run.Won) { RetryMission(); return; }
                     int next = mission.Room == 2 ? 2 : mission.Room + 1;
                     Phase9Progress.Select(next, 0);
-                    Load(mission.Room == 2 ? "LevelSelection" : SceneFor(next));
+                    if (mission.Room == 2)
+                    {
+                        if (mission.Run.Spec.Variant == 0 && Phase9Progress.AllCampaignCleared) ShowTrophyCeremony();
+                        else Load("LevelSelection");
+                        return;
+                    }
+                    Load(SceneFor(next));
                 });
             resultSecondary = Button(card, "MainMenu", "MAIN MENU", new Vector2(138, -141), new Vector2(240, 58), ColorOf("245058"), Cream,
                 () => Load("MainMenu"));
@@ -181,18 +187,54 @@ namespace SaveEnergyEG
             if (canvas != null)
                 foreach (var selectable in canvas.GetComponentsInChildren<UnityEngine.UI.Selectable>(true))
                     if (!selectable.transform.IsChildOf(resultPanel.transform)) selectable.interactable = false;
-            bool finalWin = mission.Room == 2 && run.Won;
+            bool finalWin = mission.Room == 2 && run.Won && run.Spec.Variant == 0 && Phase9Progress.AllCampaignCleared;
             resultEyebrow.text = run.Won ? "ROOM COMPLETE" : "TRY AGAIN";
             resultEyebrow.color = run.Won ? Lime : Danger;
             resultTitle.text = run.Won ? (finalWin ? "All rooms complete" : "Mission complete") : "Mission incomplete";
             resultTitle.color = Cream;
             for (int i = 0; i < resultStars.Length; i++)
                 resultStars[i].color = i < run.Stars ? Lime : ColorOf("31565B");
-            resultStarCount.text = run.Stars + " OF 3 STARS";
+            resultStarCount.text = run.Stars + " OF 5 STARS" + (run.Won ? "  ·  TIME BONUS +" + run.TimeBonus : "");
             var primaryLabel = resultPrimary.GetComponentInChildren<TMP_Text>();
-            if (primaryLabel != null) primaryLabel.text = run.Won ? (finalWin ? "ALL ROOMS" : "NEXT ROOM") : "RETRY";
+            if (primaryLabel != null) primaryLabel.text = run.Won ? (finalWin ? "COLLECT TROPHY" : mission.Room == 2 ? "ALL ROOMS" : "NEXT ROOM") : "RETRY";
             resultPrimary.targetGraphic.color = run.Won ? Lime : Amber;
             if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(resultPrimary.gameObject);
+        }
+
+        private void ShowTrophyCeremony()
+        {
+            resultPanel.SetActive(false);
+            var stage = Panel(transform, "TrophyCeremony", new Vector2(.5f, .5f), Vector2.zero,
+                new Vector2(1600, 900), Shell);
+            stage.anchorMin = Vector2.zero; stage.anchorMax = Vector2.one;
+            stage.offsetMin = stage.offsetMax = Vector2.zero;
+            CenteredLabel(stage, "CeremonyHeading", "CAMPAIGN COMPLETE", new Vector2(0, 265),
+                new Vector2(640, 46), 28, Lime, true);
+            CenteredLabel(stage, "CeremonyTitle", "Your energy saving trophy", new Vector2(0, 205),
+                new Vector2(760, 54), 40, Cream, true);
+
+            var gold = ColorOf("F6C779");
+            Panel(stage, "PodiumGlow", new Vector2(.5f, .5f), new Vector2(0, 0), new Vector2(310, 310), Surface);
+            Panel(stage, "Cup", new Vector2(.5f, .5f), new Vector2(0, 40), new Vector2(155, 105), gold);
+            Panel(stage, "LeftHandle", new Vector2(.5f, .5f), new Vector2(-91, 58), new Vector2(44, 62), gold);
+            Panel(stage, "RightHandle", new Vector2(.5f, .5f), new Vector2(91, 58), new Vector2(44, 62), gold);
+            Panel(stage, "Stem", new Vector2(.5f, .5f), new Vector2(0, -45), new Vector2(32, 80), gold);
+            Panel(stage, "Base", new Vector2(.5f, .5f), new Vector2(0, -94), new Vector2(148, 28), gold);
+
+            var award = CenteredLabel(stage, "Award", "", new Vector2(0, -170),
+                new Vector2(720, 38), 24, Cream, true);
+            bool claimed = false;
+            var claim = Button(stage, "ClaimTrophy", "CLAIM TROPHY", new Vector2(0, -252),
+                new Vector2(280, 60), Lime, Shell, () =>
+                {
+                    if (claimed) { Load("MainMenu"); return; }
+                    claimed = true;
+                    Phase9Progress.ClaimTrophy();
+                    award.text = "TROPHY COLLECTED  ·  " + mission.Run.Stars + "/5 STARS";
+                    GameAudio.PlayResult(true);
+                    stage.Find("ClaimTrophy").GetComponentInChildren<TMP_Text>().text = "MAIN MENU";
+                });
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(claim.gameObject);
         }
 
         private void RetryMission()

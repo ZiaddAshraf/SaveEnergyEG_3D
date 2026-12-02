@@ -21,7 +21,6 @@ namespace SaveEnergyEG
         private AudioClip step;
         private AudioClip tick;
         private AudioClip penalty;
-        private AudioClip sprint;
         private AudioClip combo;
         private AudioClip surgeAlarm;
         private AudioClip surgeDefused;
@@ -63,7 +62,6 @@ namespace SaveEnergyEG
             penalty = ErrorWarning();
             victory = Notes("Victory", new[] { 523.25, 659.25, 783.99 }, 0.48f);
             failure = Notes("Try again", new[] { 392.0, 329.63, 261.63 }, 0.48f);
-            sprint = Tone("Sprint whoosh", 0.08f, t => 0.28f * Math.Sin(2 * Math.PI * (240 + 260 * t) * t));
             combo = Notes("Combo chime", new[] { 523.25, 659.25, 783.99, 1046.5 }, 0.24f);
             surgeAlarm = Tone("Surge alarm", 0.22f, t => 0.65f * Math.Sin(2 * Math.PI * (880 + 150 * Math.Sin(24 * Math.PI * t)) * t));
             surgeDefused = Notes("Surge defused", new[] { 783.99, 1046.5, 1318.5 }, 0.36f);
@@ -144,7 +142,6 @@ namespace SaveEnergyEG
         public static void PlayTick() => Play(instance != null ? instance.tick : null, 0.28f);
         public static void PlayPenalty() => Play(instance != null ? instance.penalty : null, 0.9f);
         public static void PlayResult(bool won) => Play(instance != null ? won ? instance.victory : instance.failure : null, 0.58f);
-        public static void PlaySprint() => Play(instance != null ? instance.sprint : null, 0.38f);
         public static void PlayCombo(int tier)
         {
             if (IsMuted || instance == null || instance.combo == null) return;

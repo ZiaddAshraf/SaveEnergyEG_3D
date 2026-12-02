@@ -201,7 +201,7 @@ namespace SaveEnergyEG
             if (summary != null)
             {
                 summary.text = totalStars > 0
-                    ? $"CAMPAIGN PROGRESS  •  {totalStars} / 9 STARS  •  {Phase9Progress.TotalXp} ECO XP"
+                    ? $"CAMPAIGN PROGRESS  •  {totalStars} / 15 STARS  •  {Phase9Progress.TotalXp} ECO XP"
                     : "3 INTERACTIVE ROOMS  •  14 APPLIANCES  •  READY TO PLAY";
             }
 
@@ -226,7 +226,7 @@ namespace SaveEnergyEG
             if (cleared)
             {
                 ColorUtility.TryParseHtmlString("#B9E472", out var lime);
-                status.text = Phase9Progress.HasModernScore(room, 0) ? $"{stars}/3 STARS • BEST {best}" : $"{stars}/3 STARS • PREVIOUS BEST";
+                status.text = Phase9Progress.HasModernScore(room, 0) ? $"{stars}/5 STARS • BEST {best}" : $"{stars}/5 STARS • PREVIOUS BEST";
                 status.color = lime;
                 if (bg != null)
                 {

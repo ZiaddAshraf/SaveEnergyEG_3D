@@ -32,7 +32,7 @@ namespace SaveEnergyEG.Editor
             Assert.That(run.CurrentLoad, Is.Zero);
             Assert.That(run.TargetCount, Is.EqualTo(4));
             Assert.That(run.BonusAComplete, Is.True);
-            Assert.That(run.Stars, Is.EqualTo(3));
+            Assert.That(run.Stars, Is.EqualTo(5));
         }
 
         [Test]
@@ -167,6 +167,28 @@ namespace SaveEnergyEG.Editor
             Assert.That(run.BonusBComplete, Is.False);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.TryFinish(), Is.True);
+            Assert.That(run.Stars, Is.EqualTo(3));
+            Assert.That(run.TimeBonus, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void FasterFinishEarnsMorePointsAndStars()
+        {
+            var fast = new Phase9MissionRules(Phase9MissionCatalog.Get(0, 0));
+            var slow = new Phase9MissionRules(Phase9MissionCatalog.Get(0, 0));
+            fast.Tick(60f);
+            slow.Tick(260f);
+            for (int device = 0; device < 4; device++)
+            {
+                fast.Toggle(device, fast.Elapsed);
+                slow.Toggle(device, slow.Elapsed);
+            }
+            Assert.That(fast.TryFinish(), Is.True);
+            Assert.That(slow.TryFinish(), Is.True);
+            Assert.That(fast.Stars, Is.EqualTo(5));
+            Assert.That(slow.Stars, Is.EqualTo(3));
+            Assert.That(fast.TimeBonus, Is.GreaterThan(slow.TimeBonus));
+            Assert.That(fast.Score, Is.GreaterThan(slow.Score));
         }
 
         [Test]

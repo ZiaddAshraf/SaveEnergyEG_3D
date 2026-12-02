@@ -31,6 +31,14 @@ namespace SaveEnergyEG
 
         public static bool HasProgress => LastRoom >= 0 || GameProgress.GetTotalStars() > 0;
         public static bool AllCampaignCleared => IsCleared(0, 0) && IsCleared(1, 0) && IsCleared(2, 0);
+        public static bool TrophyClaimed => PlayerPrefs.GetInt(Prefix + "TrophyClaimed", 0) != 0;
+
+        public static void ClaimTrophy()
+        {
+            if (!AllCampaignCleared) return;
+            PlayerPrefs.SetInt(Prefix + "TrophyClaimed", 1);
+            PlayerPrefs.Save();
+        }
 
         public static bool IsCleared(int room, int variant)
         {

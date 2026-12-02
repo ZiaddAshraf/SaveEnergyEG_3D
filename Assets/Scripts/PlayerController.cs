@@ -9,7 +9,6 @@ namespace SaveEnergyEG
     {
         [Header("Movement")]
         [SerializeField, Min(1f)] private float moveSpeed = 4.5f;
-        [SerializeField, Min(2f)] private float sprintSpeed = 7.0f;
         [SerializeField, Min(1f)] private float acceleration = 40f;
         [SerializeField, Min(1f)] private float braking = 55f;
         [SerializeField] private bool canMove = true;
@@ -26,9 +25,7 @@ namespace SaveEnergyEG
         private Rigidbody rb;
         private Vector2 moveInput;
         private bool isMoving;
-        private bool isSprinting;
         private float stunTimer;
-        private float sprintAudioCooldown;
         private float walkCycleTimer;
         private float visualSpeed;
         private Vector3 initialVisualPos;
@@ -48,7 +45,6 @@ namespace SaveEnergyEG
         public bool CanMove => canMove;
         public Vector2 MoveInput => moveInput;
         public bool IsMoving => isMoving;
-        public bool IsSprinting => isSprinting;
         public bool IsStunned => stunTimer > 0f;
         public EnergyAppliance CurrentTargetAppliance => currentTargetAppliance;
         public bool LastInputWasGamepad => lastInputWasGamepad;
@@ -114,8 +110,7 @@ namespace SaveEnergyEG
 
             if (canMove)
             {
-                float currentSpeed = isSprinting ? sprintSpeed : moveSpeed;
-                Vector3 targetVelocity = new Vector3(moveInput.x, 0f, moveInput.y) * currentSpeed;
+                Vector3 targetVelocity = new Vector3(moveInput.x, 0f, moveInput.y) * moveSpeed;
                 float response = moveInput.sqrMagnitude > 0.01f ? acceleration : braking;
                 Vector3 nextVel = Vector3.MoveTowards(rb.linearVelocity, targetVelocity, response * Time.fixedDeltaTime);
                 nextVel.y = 0f;
@@ -134,7 +129,6 @@ namespace SaveEnergyEG
                 stunTimer -= Time.deltaTime;
                 moveInput = Vector2.zero;
                 isMoving = false;
-                isSprinting = false;
                 return;
             }
 
@@ -142,7 +136,6 @@ namespace SaveEnergyEG
             {
                 moveInput = Vector2.zero;
                 isMoving = false;
-                isSprinting = false;
                 return;
             }
 
@@ -150,12 +143,10 @@ namespace SaveEnergyEG
             {
                 moveInput = Vector2.ClampMagnitude(simulatedInput, 1f);
                 isMoving = moveInput.sqrMagnitude > 0.01f;
-                isSprinting = false;
                 return;
             }
 
             Vector2 input = Vector2.zero;
-            bool sprintKey = false;
             var kb = Keyboard.current;
             if (kb != null)
             {
@@ -163,7 +154,6 @@ namespace SaveEnergyEG
                 if (kb.sKey.isPressed || kb.downArrowKey.isPressed) input.y -= 1f;
                 if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) input.x -= 1f;
                 if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) input.x += 1f;
-                if (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed) sprintKey = true;
             }
 
             if (input.sqrMagnitude > 0.01f)
@@ -177,27 +167,17 @@ namespace SaveEnergyEG
                     input = gamepad.dpad.ReadValue();
                 if (input.sqrMagnitude > 0.04f)
                     SetPromptDevice(true);
-                if (gamepad.buttonEast.isPressed || gamepad.rightTrigger.ReadValue() > 0.3f || gamepad.leftTrigger.ReadValue() > 0.3f)
-                    sprintKey = true;
             }
 
             moveInput = Vector2.ClampMagnitude(input, 1f);
             isMoving = moveInput.sqrMagnitude > 0.01f;
 
-            bool wasSprinting = isSprinting;
-            isSprinting = sprintKey && isMoving;
-            if (isSprinting && !wasSprinting && Time.time > sprintAudioCooldown)
-            {
-                sprintAudioCooldown = Time.time + 0.5f;
-                GameAudio.PlaySprint();
-            }
         }
 
         public void Stun(float duration)
         {
             stunTimer = Mathf.Max(stunTimer, duration);
             if (rb != null) rb.linearVelocity = Vector3.zero;
-            isSprinting = false;
             GameAudio.PlayHazardBump();
             if (RoomAtmosphere.Current != null)
             {
@@ -224,7 +204,7 @@ namespace SaveEnergyEG
             bool reducedMotion = Phase9SettingsUI.ReducedMotion;
             Vector3 horizVel = rb != null ? new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z) : Vector3.zero;
             float speedFraction = canMove && stunTimer <= 0f
-                ? Mathf.Clamp01(horizVel.magnitude / (isSprinting ? sprintSpeed : moveSpeed)) : 0f;
+                ? Mathf.Clamp01(horizVel.magnitude / moveSpeed) : 0f;
             visualSpeed = Mathf.MoveTowards(visualSpeed, speedFraction, Time.deltaTime * 8f);
             bool walking = canMove && stunTimer <= 0f && isMoving && visualSpeed > 0.08f;
 
@@ -238,9 +218,9 @@ namespace SaveEnergyEG
 
             if (walking && !reducedMotion)
             {
-                walkCycleTimer += Time.deltaTime * walkCycleSpeed * (isSprinting ? 1.45f : 1f);
-                float swing = Mathf.Sin(walkCycleTimer) * (isSprinting ? 38f : 28f);
-                float bob = Mathf.Abs(Mathf.Sin(walkCycleTimer)) * (isSprinting ? 0.08f : 0.045f);
+                walkCycleTimer += Time.deltaTime * walkCycleSpeed;
+                float swing = Mathf.Sin(walkCycleTimer) * 28f;
+                float bob = Mathf.Abs(Mathf.Sin(walkCycleTimer)) * 0.045f;
                 visualTransform.localPosition = initialVisualPos + new Vector3(0f, bob, 0f);
                 ApplyLimbSwing(swing);
             }
@@ -258,8 +238,7 @@ namespace SaveEnergyEG
             }
             else
             {
-                float leanAngle = (walking && isSprinting && !reducedMotion) ? 10f : 0f;
-                visualTransform.localRotation = baseRot * Quaternion.Euler(leanAngle, 0f, 0f);
+                visualTransform.localRotation = baseRot;
             }
 
             if (walking)
@@ -267,12 +246,11 @@ namespace SaveEnergyEG
                 stepTimer -= Time.deltaTime;
                 if (stepTimer <= 0f)
                 {
-                    stepTimer = isSprinting ? 0.16f : 0.27f;
+                    stepTimer = 0.27f;
                     GameAudio.PlayStep();
                     if (RoomAtmosphere.Current != null)
                     {
-                        if (isSprinting) RoomAtmosphere.Current.SpawnDashDust(transform.position, moveInput);
-                        else RoomAtmosphere.Current.SpawnStepDust(transform.position);
+                        RoomAtmosphere.Current.SpawnStepDust(transform.position);
                     }
                 }
             }

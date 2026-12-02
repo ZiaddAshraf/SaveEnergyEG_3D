@@ -91,7 +91,7 @@ namespace SaveEnergyEG
             {
                 ColorUtility.TryParseHtmlString("#B9E472", out var lime);
                 badgeText.color = lime;
-                badgeText.text = $"CLEARED  •  {Phase9Progress.BestStars(room, 0)}/3 STARS";
+                badgeText.text = $"CLEARED  •  {Phase9Progress.BestStars(room, 0)}/5 STARS";
                 if (Phase9Progress.HasModernScore(room, 0))
                     badgeText.text += $"  •  BEST {Phase9Progress.BestScore(room, 0)}";
             }
