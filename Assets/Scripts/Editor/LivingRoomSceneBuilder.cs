@@ -217,9 +217,10 @@ namespace SaveEnergyEG.Editor
             var appliances = new EnergyAppliance[4];
             appliances[0] = CreateTVAppliance(appRoot.transform, new Vector3(0f, 0.56f, 3.05f));
             appliances[1] = CreateLampAppliance(appRoot.transform, new Vector3(2.3f, 2.3f, 3.72f));
-            appliances[2] = CreatePhoneCharger(appRoot.transform, new Vector3(1.65f, .59f, 3.05f));
+            appliances[2] = CreatePhoneCharger(appRoot.transform, new Vector3(-1.65f, .59f, 3.05f));
             appliances[3] = CreateACAppliance(appRoot.transform, new Vector3(5.2f, 2.0f, 3.68f));
-            ApplianceControlPlacement.WallPlug(appliances[2], new Vector3(2.45f, .72f, 3.77f), 0f, true);
+            ApplianceControlPlacement.RemoteControl(appliances[0], new Vector3(.02f, .5f, .16f));
+            ApplianceControlPlacement.WallPlug(appliances[2], new Vector3(-2.45f, .72f, 3.77f), 0f, true);
 
             var serializedLevel = new SerializedObject(level);
             var arrayProp = serializedLevel.FindProperty("appliances");
@@ -273,7 +274,7 @@ namespace SaveEnergyEG.Editor
             }
             F.CreateCabinetStand(parent, "EntryConsole", new Vector3(3.5f, 0f, -3.85f), new Vector3(1.8f, .65f, .55f), C("926E51"), C("B99A79"));
             F.Box(parent, "EntryTray", new Vector3(3.5f, .68f, -3.85f), new Vector3(.5f, .04f, .3f), dark);
-            // Television power lead stays plugged in when its own button is off.
+            // The TV stays plugged in; its power is controlled from the coffee-table remote.
             F.Box(parent, "TVSocket", new Vector3(.7f, .72f, 3.77f), new Vector3(.23f, .27f, .055f), cream);
             var lead = F.Box(parent, "TVPowerLead", new Vector3(.7f, .65f, 3.45f), new Vector3(.025f, .025f, .65f), dark);
         }

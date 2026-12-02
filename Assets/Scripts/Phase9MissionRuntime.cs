@@ -140,7 +140,7 @@ namespace SaveEnergyEG
             if (room == 0)
             {
                 if (index == 3) return "The unused AC adds 55 modeled load units. Turn it off at the wall switch.";
-                if (index == 0) return "An unwatched television adds 20 modeled load units. Switch it OFF when nobody is using it.";
+                if (index == 0) return "Use the remote on the coffee table to turn off the unwatched television.";
                 if (index == 1) return "An empty room does not need its ceiling light. This switch saves 10 modeled units.";
                 return "Unplug the idle phone charger from the wall socket; it is not needed in an empty room.";
             }

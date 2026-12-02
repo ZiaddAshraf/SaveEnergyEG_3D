@@ -165,7 +165,10 @@ namespace SaveEnergyEG
             }
             targetKey.text = player.LastInputWasGamepad ? "A" : "E";
             bool wallPlug = target.transform.Find("WallSocket") != null;
-            targetAction.text = wallPlug ? (target.IsOn ? "UNPLUG" : "PLUG IN") : (target.IsOn ? "SWITCH OFF" : "SWITCH ON");
+            bool remote = target.transform.Find("TelevisionRemote") != null;
+            targetAction.text = wallPlug ? (target.IsOn ? "UNPLUG" : "PLUG IN") :
+                remote ? (target.IsOn ? "REMOTE OFF" : "REMOTE ON") :
+                (target.IsOn ? "SWITCH OFF" : "SWITCH ON");
             targetDevice.text = target.ApplianceName;
             targetKeyBackground.color = target.IsOn ? Lime : Amber;
         }

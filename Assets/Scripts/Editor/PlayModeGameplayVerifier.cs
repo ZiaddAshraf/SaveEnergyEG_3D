@@ -104,13 +104,15 @@ namespace SaveEnergyEG.Editor
             }
             if (lamp.transform.Find("LightSwitchPlate") == null || ac.transform.Find("ACSwitchPlate") == null ||
                 phone.transform.Find("WallSocket") == null || phone.transform.Find("OnVisual") == null ||
+                tv.transform.Find("TelevisionRemote") == null || tv.transform.Find("OnVisual") == null ||
                 lamp.transform.position.z < 3f || ac.transform.position.z < 3f ||
-                phone.transform.Find("OnVisual").position.x < 1f || phone.transform.position.z < 3f)
+                phone.transform.Find("OnVisual").position.x > -1f || phone.transform.position.x > -2f ||
+                tv.transform.Find("OnVisual").position.z < 2.5f || tv.transform.position.z > 1f)
             {
-                sb.AppendLine("[FAIL] Wall switches or phone charging socket are missing or misplaced.");
+                sb.AppendLine("[FAIL] TV remote, wall switches or left-side phone charger are missing or misplaced.");
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Expanded floor, wall switches, and phone charging socket verified.");
+            sb.AppendLine("[PASS] TV remote on coffee table, phone charging on left cabinet, and wall controls verified.");
 
             // 6. Level Controller Check
             var levelObj = GameObject.Find("LivingRoomGameplay");
@@ -180,7 +182,7 @@ namespace SaveEnergyEG.Editor
             // Unplug the charging phone at the wall socket.
             ComboManager.Reset();
             player.UnregisterNearbyAppliance(lamp);
-            playerObj.transform.position = new Vector3(2.45f, 0f, 3.05f);
+            playerObj.transform.position = new Vector3(-2.45f, 0f, 3.05f);
             player.RegisterNearbyAppliance(phone);
             updateMethod.Invoke(player, null);
             player.TryInteract();
