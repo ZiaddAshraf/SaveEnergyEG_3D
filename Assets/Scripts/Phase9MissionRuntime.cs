@@ -144,7 +144,9 @@ namespace SaveEnergyEG
         private static string TipFor(int room, int index, bool isOn, bool essentialAtRisk, string feedback)
         {
             if (essentialAtRisk)
-                return "Food still needs cooling. Turn the refrigerator back ON and save energy elsewhere.";
+                return room == 1
+                    ? "Food still needs cooling. Turn the refrigerator back ON and save energy elsewhere."
+                    : "The fish need oxygen. Plug the aquarium pump back in and switch off idle devices instead.";
             if (isOn)
                 return "Device restored. Check the mission objective before leaving it ON.";
             if (room == 0)
@@ -161,11 +163,12 @@ namespace SaveEnergyEG
                 if (index == 3) return "When boiling is finished, switching the kettle OFF removes 20 modeled units.";
                 return "Keep the work light ON while cooking; switch it OFF when the kitchen is closed.";
             }
+            if (index == 5) return "Keep the aquarium pump running so the fish have oxygen.";
             if (index == 2) return "The computer uses 50 modeled units. Use the tower power button when it is idle.";
             if (index == 3) return "The unused television adds 35 modeled units to this room.";
             if (index == 4) return "The idle charger is a smaller modeled load. Unplug it at the wall socket.";
             if (index == 1) return "Use the bedside lamp's own switch when it is no longer needed.";
-            return "Switch the ceiling light OFF after handling the screens; it uses 15 modeled units.";
+            return "Use the wall switch for the main light; the bedside lamp is enough for reading.";
         }
 
         public void FinishMission()

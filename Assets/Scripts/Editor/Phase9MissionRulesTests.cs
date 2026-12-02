@@ -88,7 +88,7 @@ namespace SaveEnergyEG.Editor
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.Remaining, Is.Zero);
             Assert.That(run.Mistakes, Is.Zero);
-            Assert.That(run.CurrentLoad, Is.Zero);
+            Assert.That(run.CurrentLoad, Is.EqualTo(8)); // Only the aquarium pump remains on.
             Assert.That(run.TryFinish(), Is.True);
         }
 
@@ -107,9 +107,25 @@ namespace SaveEnergyEG.Editor
         public void BedroomObjectivesDoNotRequireScreenOrder()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 1));
-            run.Toggle(4, 1); run.Toggle(1, 2); run.Toggle(0, 3); run.Toggle(3, 4); run.Toggle(2, 5);
+            run.Toggle(4, 1); run.Toggle(0, 2); run.Toggle(3, 3); run.Toggle(2, 4);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.Mistakes, Is.Zero);
+            Assert.That(run.IsOn(1), Is.True);
+            Assert.That(run.IsOn(5), Is.True);
+        }
+
+        [Test]
+        public void AquariumPumpIsARequiredOnDecoy()
+        {
+            var run = new Phase9MissionRules(Phase9MissionCatalog.Get(2, 0));
+            run.Toggle(5, 1);
+            Assert.That(run.EssentialAtRisk, Is.True);
+            Assert.That(run.Mistakes, Is.EqualTo(1));
+            run.Toggle(0, 2); run.Toggle(1, 3); run.Toggle(2, 4); run.Toggle(3, 5); run.Toggle(4, 6);
+            Assert.That(run.CanFinish, Is.False);
+            run.Toggle(5, 7);
+            Assert.That(run.CanFinish, Is.True);
+            Assert.That(run.CurrentLoad, Is.EqualTo(8));
         }
 
         [Test]

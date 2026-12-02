@@ -60,9 +60,9 @@ namespace SaveEnergyEG.Editor
         private static void SetupCamera()
         {
             F.SetupCamera(
-                position: new Vector3(0f, 13.0f, -13.2f),
-                lookAt: new Vector3(0f, 0.25f, -0.7f),
-                fov: 39f,
+                position: new Vector3(0f, 11.8f, -12.7f),
+                lookAt: new Vector3(0f, 0.35f, -0.65f),
+                fov: 42f,
                 bgColor: C("0E1A1F"));
         }
 
@@ -143,21 +143,28 @@ namespace SaveEnergyEG.Editor
             world.transform.position = Vector3.zero;
             Application.runInBackground = true;
 
-            F.SetupLighting(world.transform, new Color(0.92f, 0.94f, 1f), 1.0f, new Color(0.28f, 0.33f, 0.39f));
+            F.SetupLighting(world.transform, C("FFF0DD"), 1.05f, C("667078"));
 
             // 1. Floor
-            var floorMat = F.GetMaterial("BedroomFloor", new Color(0.92f, 0.87f, 0.78f), 0f, 0.3f, null, floorTex, new Vector2(13f, 7.5f));
+            var floorMat = F.GetMaterial("BedroomFloor", C("A98A6D"), 0f, .28f, null, floorTex, new Vector2(12f, 7f));
             var floorRoot = new GameObject("Floor");
             floorRoot.transform.SetParent(world.transform, false);
             F.CreateFloor(floorRoot.transform, "RoomFloor", new Vector3(0f, 0f, -0.75f), 17.8f, 9.5f, floorMat);
+            var plankA = F.GetMaterial("BedroomPlankOak", C("A98767"), .02f, .28f);
+            var plankB = F.GetMaterial("BedroomPlankHoney", C("B49473"), .02f, .28f);
+            for (int row = 0; row < 16; row++)
+                for (int column = 0; column < 5; column++)
+                    F.Box(floorRoot.transform, "FloorPlank", new Vector3(-7.1f + column * 3.55f, .004f, -5.1f + row * .58f),
+                        new Vector3(3.49f, .008f, .56f), (row + column) % 3 == 0 ? plankB : plankA);
 
             // 2. Cutaway 3D Walls
-            var wallMat = F.GetMaterial("BedroomWall", C("DCE3EA"), 0f, 0.15f);
-            var trimMat = F.GetMaterial("WallTrim", C("102F3B"), 0.05f, 0.35f);
+            var wallMat = F.GetMaterial("BedroomWall", C("EEE9DE"), 0f, .18f);
+            var accentMat = F.GetMaterial("BedroomAccentWall", C("65817B"), 0f, .18f);
+            var trimMat = F.GetMaterial("BedroomWallTrim", C("415D5B"), .05f, .35f);
             var wallsRoot = new GameObject("Walls");
             wallsRoot.transform.SetParent(world.transform, false);
 
-            F.CreateWall(wallsRoot.transform, "Wall_North", new Vector3(0f, 0f, 3.55f), 17.8f, 0.8f, 2.85f, 2.9f, wallMat, trimMat);
+            F.CreateWall(wallsRoot.transform, "Wall_North", new Vector3(0f, 0f, 3.55f), 17.8f, 0.8f, 2.85f, 2.9f, accentMat, trimMat);
             F.CreateWall(wallsRoot.transform, "Wall_South", new Vector3(0f, 0f, -5.05f), 17.8f, 0.8f, 0.42f, 2.9f, wallMat, trimMat);
             F.CreateWall(wallsRoot.transform, "Wall_West", new Vector3(-8.4f, 0f, -0.75f), 0.8f, 9.5f, 2.85f, 2.9f, wallMat, trimMat);
             F.CreateWall(wallsRoot.transform, "Wall_East", new Vector3(8.4f, 0f, -0.75f), 0.8f, 9.5f, 2.85f, 2.9f, wallMat, trimMat);
@@ -166,51 +173,23 @@ namespace SaveEnergyEG.Editor
             var furnRoot = new GameObject("Furniture");
             furnRoot.transform.SetParent(world.transform, false);
 
-            // Window on North Wall
-            var frameMat = F.GetMaterial("WindowFrame", C("F8FAFC"), 0.05f, 0.4f);
-            var glassMat = F.GetMaterial("NightSkyGlass", C("1D3557"), 0.1f, 0.85f, C("3B6998") * 0.45f);
-            F.Box(furnRoot.transform, "BedroomWindowFrame", new Vector3(0f, 1.75f, 3.12f), new Vector3(2.4f, 1.25f, 0.08f), frameMat);
-            F.Box(furnRoot.transform, "BedroomWindowGlass", new Vector3(0f, 1.75f, 3.09f), new Vector3(2.15f, 1.02f, 0.06f), glassMat);
-
-            // Cozy Bed (North-West)
-            CreateBed(furnRoot.transform, new Vector3(-5.2f, 0f, 1.85f));
-
-            // Nightstand (right of bed)
-            F.CreateCabinetStand(furnRoot.transform, "Nightstand", new Vector3(-3.3f, 0f, 2.25f), new Vector3(0.75f, 0.58f, 0.75f), C("7F5539"), C("B08968"));
-
-            // Wardrobe (against West wall)
-            var ward = F.CreateCabinetStand(furnRoot.transform, "Wardrobe", new Vector3(-7.2f, 0f, 1.8f), new Vector3(1.1f, 2.1f, 1.6f), C("6C4A33"), C("8B6347"));
-            ward.name = "Wardrobe";
-
-            // Study Desk & Chair (North-East)
-            F.CreateCabinetStand(furnRoot.transform, "Desk", new Vector3(5.4f, 0f, 2.2f), new Vector3(1.65f, 0.74f, 0.85f), C("5E503F"), C("D4A373"));
-            CreateChair(furnRoot.transform, new Vector3(5.4f, 0f, 1.2f));
-
-            // Center Bedroom Rug
-            F.CreateRug(furnRoot.transform, "BedroomRug", new Vector3(0f, 0f, -0.6f), 4.6f, 2.8f, C("2D4F5C"), C("A9BDB7"));
-
-            // Media Console Stand (South-East)
-            F.CreateCabinetStand(furnRoot.transform, "BedroomTVStand", new Vector3(6.2f, 0f, -2.5f), new Vector3(1.55f, 0.54f, 0.65f), C("3A4F5A"), C("6B808A"));
-
-            // Bedside charging table near the foot of the bed.
-            F.CreateCabinetStand(furnRoot.transform, "ChargingTable", new Vector3(-6.5f, 0f, 0.45f), new Vector3(0.75f, 0.72f, 0.65f), C("7F5539"), C("B08968"));
-
-            // Decorative Corner Plants
-            F.CreatePlant(furnRoot.transform, "PlantNE", new Vector3(7.4f, 0f, 2.4f), 0.95f);
+            BuildBedroomFurniture(furnRoot.transform);
 
             // 4. 5 Interactive Appliances
             var appRoot = new GameObject("Appliances");
             appRoot.transform.SetParent(world.transform, false);
 
-            var appliances = new EnergyAppliance[5];
-            appliances[0] = CreateBedroomCeilingLight(appRoot.transform, new Vector3(0f, 2.65f, 0.95f));
-            appliances[1] = CreateBedsideLamp(appRoot.transform, new Vector3(-3.3f, 0.58f, 2.25f));
-            appliances[2] = CreateComputer(appRoot.transform, new Vector3(5.4f, 0.74f, 2.2f));
-            appliances[3] = CreateBedroomTV(appRoot.transform, new Vector3(6.2f, 0.54f, -2.5f));
-            appliances[4] = CreatePhoneCharger(appRoot.transform, new Vector3(-6.5f, 0.72f, 0.45f));
+            var appliances = new EnergyAppliance[6];
+            appliances[0] = CreateBedroomCeilingLight(appRoot.transform, new Vector3(0f, 2.28f, 3.04f));
+            appliances[1] = CreateBedsideLamp(appRoot.transform, new Vector3(-2.85f, .65f, 2.3f));
+            appliances[2] = CreateComputer(appRoot.transform, new Vector3(4.2f, .78f, 2.2f));
+            appliances[3] = CreateBedroomTV(appRoot.transform, new Vector3(6.6f, .55f, -2.5f));
+            appliances[4] = CreatePhoneCharger(appRoot.transform, new Vector3(-6.35f, .65f, 2.3f));
+            appliances[5] = CreateAquariumPump(appRoot.transform, new Vector3(6.8f, .8f, 2.25f));
 
-            ApplianceControlPlacement.WallSwitch(appliances[0], new Vector3(7.98f, 1.2f, -3.65f), 90f);
-            ApplianceControlPlacement.WallPlug(appliances[4], new Vector3(-7.98f, .72f, .45f), -90f, true);
+            ApplianceControlPlacement.WallSwitch(appliances[0], new Vector3(7.98f, 1.15f, -3.65f), 90f);
+            ApplianceControlPlacement.WallPlug(appliances[4], new Vector3(-7.98f, .8f, 2.3f), -90f, true);
+            ApplianceControlPlacement.WallPlug(appliances[5], new Vector3(7.98f, .85f, 2.25f), 90f, true);
 
             var serializedLevel = new SerializedObject(level);
             var arrayProp = serializedLevel.FindProperty("appliances");
@@ -227,26 +206,130 @@ namespace SaveEnergyEG.Editor
 
         }
 
+        private static void BuildBedroomFurniture(Transform parent)
+        {
+            var oak = F.GetMaterial("BedroomOak", C("765942"), .04f, .36f);
+            var lightOak = F.GetMaterial("BedroomLightOak", C("B58B68"), .04f, .4f);
+            var cream = F.GetMaterial("BedroomCream", C("E9E4D8"), 0f, .25f);
+            var metal = F.GetMaterial("BedroomBrass", C("BFA67E"), .5f, .65f);
+            var sage = F.GetMaterial("BedroomSage", C("819D91"), 0f, .25f);
+            var shadow = F.GetMaterial("BedroomCharcoal", C("2B3E43"), .12f, .4f);
+
+            // A layered window and curtains form the back wall's visual focus.
+            F.Box(parent, "WindowFrame", new Vector3(0f, 1.92f, 3.045f), new Vector3(2.65f, 1.32f, .13f), cream);
+            F.Box(parent, "NightWindow", new Vector3(0f, 1.92f, 2.97f), new Vector3(2.38f, 1.06f, .025f),
+                F.GetMaterial("BedroomNightGlass", C("244458"), .08f, .65f, C("315A70") * .25f));
+            F.Box(parent, "WindowCross", new Vector3(0f, 1.92f, 2.94f), new Vector3(.045f, 1.1f, .035f), cream);
+            F.Box(parent, "WindowSill", new Vector3(0f, 1.25f, 2.86f), new Vector3(2.85f, .09f, .42f), lightOak);
+            foreach (float x in new[] { -1.36f, 1.36f })
+            {
+                F.Box(parent, "CurtainPanel", new Vector3(x, 1.76f, 2.91f), new Vector3(.48f, 1.62f, .10f), sage);
+                F.Cyl(parent, "CurtainTie", new Vector3(x, 1.35f, 2.80f), new Vector3(.27f, .035f, .12f), metal);
+            }
+
+            CreateBed(parent, new Vector3(-4.6f, 0f, 1.68f));
+            F.CreateCabinetStand(parent, "LeftNightstand", new Vector3(-6.35f, 0f, 2.3f),
+                new Vector3(.72f, .65f, .72f), C("765942"), C("B58B68"));
+            F.CreateCabinetStand(parent, "RightNightstand", new Vector3(-2.85f, 0f, 2.3f),
+                new Vector3(.72f, .65f, .72f), C("765942"), C("B58B68"));
+            F.Box(parent, "BedWallPanel", new Vector3(-4.6f, 1.67f, 3.045f),
+                new Vector3(3.25f, .72f, .05f), F.GetMaterial("BedroomWallPanel", C("7B988B"), 0f, .2f));
+            foreach (float x in new[] { -5.45f, -4.6f, -3.75f })
+                F.Box(parent, "BedWallSlat", new Vector3(x, 1.67f, 3.005f), new Vector3(.055f, .72f, .035f), lightOak);
+
+            var wardrobe = F.CreateCabinetStand(parent, "Wardrobe", new Vector3(-7.12f, 0f, -.62f),
+                new Vector3(1.12f, 2.2f, 1.75f), C("765942"), C("B58B68"));
+            F.Box(wardrobe.transform, "WardrobeDoor", new Vector3(0f, 1.1f, -.89f),
+                new Vector3(1.02f, 2.04f, .055f), lightOak);
+            F.Box(wardrobe.transform, "WardrobeDoorSeam", new Vector3(0f, 1.1f, -.928f),
+                new Vector3(.025f, 2.03f, .015f), oak);
+            foreach (float x in new[] { -.13f, .13f })
+                F.Box(wardrobe.transform, "WardrobeHandle", new Vector3(x, 1.1f, -.95f),
+                    new Vector3(.025f, .22f, .04f), metal);
+
+            F.CreateRug(parent, "BedroomRug", new Vector3(.35f, 0f, -.65f),
+                6.2f, 3.2f, C("425D60"), C("CAD5C7"));
+            F.Box(parent, "RugCenterPattern", new Vector3(.35f, .016f, -.65f),
+                new Vector3(4.8f, .006f, 1.65f), F.GetMaterial("BedroomRugPattern", C("A8BDB0"), 0f, .12f));
+            F.Box(parent, "BedBench", new Vector3(-4.6f, .42f, -.25f), new Vector3(1.75f, .42f, .6f), oak);
+            F.Box(parent, "BedBenchCushion", new Vector3(-4.6f, .67f, -.25f), new Vector3(1.82f, .12f, .66f), sage);
+
+            // Study zone and shelves share one side of the room.
+            F.CreateCabinetStand(parent, "StudyDesk", new Vector3(4.18f, 0f, 2.2f),
+                new Vector3(2.5f, .78f, .93f), C("765942"), C("B58B68"));
+            CreateChair(parent, new Vector3(4.15f, 0f, 1.08f));
+            foreach (float y in new[] { 1.76f, 2.29f })
+                F.Box(parent, "WallShelf", new Vector3(4.18f, y, 2.88f), new Vector3(2.65f, .075f, .38f), lightOak);
+            foreach (float x in new[] { 3.45f, 3.72f, 4.02f, 4.84f })
+                F.Box(parent, "StudyBook", new Vector3(x, 1.96f, 2.88f), new Vector3(.16f, .32f, .2f),
+                    x > 4.5f ? sage : cream);
+            F.Box(parent, "Pinboard", new Vector3(2.1f, 1.86f, 3.04f),
+                new Vector3(.78f, .68f, .05f), oak);
+            F.Box(parent, "PinboardNote", new Vector3(2.1f, 1.86f, 3.005f),
+                new Vector3(.48f, .4f, .012f), cream);
+
+            F.CreateCabinetStand(parent, "TVConsole", new Vector3(6.6f, 0f, -2.5f),
+                new Vector3(1.72f, .55f, .75f), C("765942"), C("B58B68"));
+            F.Box(parent, "TVConsoleShelf", new Vector3(6.6f, .25f, -2.91f),
+                new Vector3(1.55f, .035f, .04f), shadow);
+            F.CreateCabinetStand(parent, "AquariumCabinet", new Vector3(6.8f, 0f, 2.25f),
+                new Vector3(1.42f, .8f, .9f), C("415D5B"), C("B58B68"));
+
+            F.Box(parent, "ArtFrame", new Vector3(-2.15f, 1.9f, 3.04f),
+                new Vector3(.75f, .95f, .08f), oak);
+            F.Box(parent, "ArtCanvas", new Vector3(-2.15f, 1.9f, 2.99f),
+                new Vector3(.64f, .83f, .02f), cream);
+            F.Box(parent, "ArtLandscape", new Vector3(-2.15f, 1.72f, 2.97f),
+                new Vector3(.6f, .28f, .015f), sage);
+            F.CreatePlant(parent, "FloorPlant", new Vector3(-7.25f, 0f, -3.3f), .9f);
+
+            AddFixedCord(parent, "BedsideLampCord", new Vector3(-2.85f, .7f, 2.53f),
+                new Vector3(-2.85f, .7f, 3.12f), false);
+            AddFixedCord(parent, "ComputerCord", new Vector3(4.7f, .83f, 2.48f),
+                new Vector3(4.7f, .72f, 3.12f), false);
+            AddFixedCord(parent, "TelevisionCord", new Vector3(6.6f, .62f, -2.22f),
+                new Vector3(7.97f, .52f, -2.22f), true);
+        }
+
+        private static void AddFixedCord(Transform parent, string name, Vector3 from, Vector3 socket, bool onEastWall)
+        {
+            var plate = F.GetMaterial("BedroomSocketPlate", C("EAE7DD"), 0f, .4f);
+            var opening = F.GetMaterial("BedroomSocketOpening", C("34454A"), .1f, .25f);
+            var cord = F.GetMaterial("BedroomPowerCord", C("27383D"), 0f, .2f);
+            var socketObject = new GameObject(name + "Socket").transform;
+            socketObject.SetParent(parent, false);
+            socketObject.position = socket;
+            socketObject.rotation = Quaternion.Euler(0f, onEastWall ? 90f : 0f, 0f);
+            F.Box(socketObject, "SocketPlate", Vector3.zero, new Vector3(.25f, .3f, .055f), plate);
+            F.Box(socketObject, "SocketOpening", new Vector3(0f, 0f, -.036f), new Vector3(.12f, .13f, .012f), opening);
+            var direction = socket - from;
+            var cable = F.Box(parent, name, (from + socket) * .5f,
+                new Vector3(direction.magnitude, .025f, .025f), cord);
+            cable.transform.rotation = Quaternion.FromToRotation(Vector3.right, direction);
+        }
+
         private static void CreateBed(Transform parent, Vector3 posXZ)
         {
             var root = new GameObject("Bed");
             root.transform.SetParent(parent, false);
             root.transform.position = posXZ;
             var col = root.AddComponent<BoxCollider>();
-            col.center = new Vector3(0f, 0.45f, 0f);
-            col.size = new Vector3(1.65f, 0.9f, 2.05f);
+            col.center = new Vector3(0f, .45f, 0f);
+            col.size = new Vector3(2.5f, .9f, 2.55f);
 
             var woodMat = F.GetMaterial("WoodDark", C("69452C"), 0.05f, 0.4f);
             var mattressMat = F.GetMaterial("Mattress", C("F8FAFC"), 0f, 0.2f);
             var blanketMat = F.GetMaterial("BedBlanket", C("147D54"), 0f, 0.2f);
             var pillowMat = F.GetMaterial("BedPillow", C("E2E8F0"), 0f, 0.25f);
 
-            F.Box(root.transform, "Frame", new Vector3(0f, 0.20f, 0f), new Vector3(1.60f, 0.30f, 2.00f), woodMat);
-            F.Box(root.transform, "Headboard", new Vector3(0f, 0.62f, 0.94f), new Vector3(1.62f, 0.84f, 0.14f), woodMat);
-            F.Box(root.transform, "Mattress", new Vector3(0f, 0.42f, -0.04f), new Vector3(1.48f, 0.22f, 1.84f), mattressMat);
-            F.Box(root.transform, "Blanket", new Vector3(0f, 0.46f, -0.32f), new Vector3(1.52f, 0.18f, 1.26f), blanketMat);
-            F.Box(root.transform, "PillowL", new Vector3(-0.36f, 0.58f, 0.64f), new Vector3(0.56f, 0.14f, 0.36f), pillowMat);
-            F.Box(root.transform, "PillowR", new Vector3(0.36f, 0.58f, 0.64f), new Vector3(0.56f, 0.14f, 0.36f), pillowMat);
+            F.Box(root.transform, "Frame", new Vector3(0f, .20f, 0f), new Vector3(2.48f, .30f, 2.52f), woodMat);
+            F.Box(root.transform, "Headboard", new Vector3(0f, .63f, 1.2f), new Vector3(2.5f, .88f, .16f), woodMat);
+            F.Box(root.transform, "Mattress", new Vector3(0f, .42f, -.02f), new Vector3(2.32f, .23f, 2.35f), mattressMat);
+            F.Box(root.transform, "Blanket", new Vector3(0f, .51f, -.42f), new Vector3(2.34f, .16f, 1.52f), blanketMat);
+            F.Box(root.transform, "BlanketFold", new Vector3(0f, .61f, .25f), new Vector3(2.34f, .04f, .24f),
+                F.GetMaterial("BedroomBlanketFold", C("69957D"), 0f, .22f));
+            F.Box(root.transform, "PillowL", new Vector3(-.55f, .62f, .78f), new Vector3(.82f, .15f, .43f), pillowMat);
+            F.Box(root.transform, "PillowR", new Vector3(.55f, .62f, .78f), new Vector3(.82f, .15f, .43f), pillowMat);
         }
 
         private static void CreateChair(Transform parent, Vector3 posXZ)
@@ -278,26 +361,29 @@ namespace SaveEnergyEG.Editor
             trig.radius = 2.1f;
             trig.isTrigger = true;
 
-            var cordMat = F.GetMaterial("MetalDark", C("1B2A30"), 0.6f, 0.5f);
-            var shadeMat = F.GetMaterial("LampShade", C("F6F3E9"), 0.05f, 0.45f);
-            var bulbOnMat = F.GetMaterial("BulbOn", C("FFF3B0"), 0f, 0.9f, C("FFE066") * 2.5f);
-            var bulbOffMat = F.GetMaterial("BulbOff", C("5B676D"), 0f, 0.3f);
+            var housingMat = F.GetMaterial("BedroomSconceHousing", C("425D60"), .1f, .4f);
+            var bulbOnMat = F.GetMaterial("BedroomSconceOn", C("FFE5AE"), 0f, .65f, C("FFD99B") * 1.2f);
+            var bulbOffMat = F.GetMaterial("BedroomSconceOff", C("586461"), 0f, .3f);
 
-            var onVis = BuildCeilingLamp(go.transform, "OnVisual", cordMat, shadeMat, bulbOnMat, true);
-            var offVis = BuildCeilingLamp(go.transform, "OffVisual", cordMat, shadeMat, bulbOffMat, false);
+            var onVis = BuildCeilingLamp(go.transform, "OnVisual", housingMat, bulbOnMat, true);
+            var offVis = BuildCeilingLamp(go.transform, "OffVisual", housingMat, bulbOffMat, false);
             offVis.SetActive(false);
 
-            return WireAppliance(go, "Bedroom Ceiling Light", 15, onVis, offVis, new Vector3(0f, -0.8f, 0f));
+            return WireAppliance(go, "Bedroom Main Light", 15, onVis, offVis, new Vector3(0f, -.8f, 0f));
         }
 
-        private static GameObject BuildCeilingLamp(Transform parent, string name, Material cord, Material shade, Material bulb, bool isOn)
+        private static GameObject BuildCeilingLamp(Transform parent, string name, Material housing, Material bulb, bool isOn)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            F.Cyl(root.transform, "Cord", new Vector3(0f, 0.35f, 0f), new Vector3(0.05f, 0.35f, 0.05f), cord);
-            F.Cyl(root.transform, "Shade", Vector3.zero, new Vector3(0.75f, 0.16f, 0.75f), shade);
-            F.Sphere(root.transform, "Bulb", new Vector3(0f, -0.14f, 0f), new Vector3(0.28f, 0.28f, 0.28f), bulb);
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, -0.45f, 0f), C("FFF0B3"), 4.0f, 9.5f);
+            foreach (float x in new[] { -2.65f, 2.65f })
+            {
+                F.Box(root.transform, "WallSconceMount", new Vector3(x, 0f, 0f),
+                    new Vector3(.55f, .29f, .12f), housing);
+                F.Box(root.transform, "WallSconceDiffuser", new Vector3(x, -.025f, -.075f),
+                    new Vector3(.47f, .2f, .045f), bulb);
+                if (isOn) F.AddPointLight(root.transform, new Vector3(x, -.12f, -.28f), C("FFE2AE"), 1.5f, 5.5f);
+            }
             return root;
         }
 
@@ -364,6 +450,16 @@ namespace SaveEnergyEG.Editor
             F.Box(root.transform, "MonitorStand", new Vector3(-0.15f, 0.08f, 0f), new Vector3(0.24f, 0.16f, 0.16f), caseMat);
             F.Box(root.transform, "MonitorFrame", new Vector3(-0.15f, 0.40f, 0f), new Vector3(0.86f, 0.52f, 0.07f), caseMat);
             F.Box(root.transform, "Screen", new Vector3(-0.15f, 0.40f, -0.04f), new Vector3(0.78f, 0.44f, 0.02f), screenMat);
+            if (isOn)
+            {
+                F.Box(root.transform, "DesktopWindow", new Vector3(-.15f, .4f, -.055f),
+                    new Vector3(.56f, .32f, .012f), F.GetMaterial("BedroomDesktopWindow", C("D7E6E3"), 0f, .3f));
+                F.Box(root.transform, "DesktopHeader", new Vector3(-.15f, .53f, -.064f),
+                    new Vector3(.56f, .055f, .012f), F.GetMaterial("BedroomDesktopHeader", C("5F8F9B"), 0f, .3f));
+                foreach (float y in new[] { .43f, .36f, .29f })
+                    F.Box(root.transform, "DesktopLine", new Vector3(-.2f, y, -.064f),
+                        new Vector3(.31f, .018f, .012f), F.GetMaterial("BedroomDesktopText", C("839C9D"), 0f, .25f));
+            }
             F.Box(root.transform, "Tower", new Vector3(0.52f, 0.26f, 0f), new Vector3(0.28f, 0.52f, 0.46f), caseMat);
             F.Box(root.transform, "TowerLed", new Vector3(0.52f, 0.38f, -0.235f), new Vector3(0.06f, 0.18f, 0.02f), screenMat);
             F.Cyl(root.transform, "ComputerPowerButton", new Vector3(.52f, .15f, -.25f),
@@ -402,6 +498,13 @@ namespace SaveEnergyEG.Editor
             F.Box(root.transform, "Stand", new Vector3(0f, 0.04f, 0f), new Vector3(0.50f, 0.08f, 0.25f), bezel);
             F.Box(root.transform, "Frame", new Vector3(0f, 0.48f, 0f), new Vector3(1.25f, 0.70f, 0.08f), bezel);
             F.Box(root.transform, "Screen", new Vector3(0f, 0.48f, -0.042f), new Vector3(1.15f, 0.60f, 0.02f), screen);
+            if (isOn)
+            {
+                F.Box(root.transform, "TVHorizon", new Vector3(0f, .34f, -.06f),
+                    new Vector3(1.11f, .25f, .012f), F.GetMaterial("BedroomTVHorizon", C("3A7274"), 0f, .22f));
+                F.Box(root.transform, "TVSun", new Vector3(.3f, .57f, -.061f),
+                    new Vector3(.12f, .12f, .012f), F.GetMaterial("BedroomTVSun", C("F6D99A"), 0f, .25f, C("F6D99A") * .4f));
+            }
             F.Box(root.transform, "TelevisionPowerButton", new Vector3(.53f, .13f, -.055f),
                 new Vector3(.045f, .025f, .012f), F.GetMaterial(isOn ? "BedroomTvButtonOn" : "BedroomTvButtonOff",
                     isOn ? C("82978D") : C("4D5A5C"), .1f, .35f));
@@ -421,7 +524,7 @@ namespace SaveEnergyEG.Editor
 
             var dockMat = F.GetMaterial("ChargerDock", C("E2E8F0"), 0.2f, 0.6f);
             var phoneMat = F.GetMaterial("PhoneBody", C("0F172A"), 0.4f, 0.7f);
-            var screenOnMat = F.GetMaterial("PhoneScreenOn", C("4ADE80"), 0.1f, 0.8f, C("22C55E") * 1.8f);
+            var screenOnMat = F.GetMaterial("PhoneScreenOn", C("527F79"), .1f, .8f, C("6BAE9D") * .55f);
             var screenOffMat = F.GetMaterial("PhoneScreenOff", C("1E293B"), 0.1f, 0.6f);
 
             var onVis = BuildCharger(go.transform, "OnVisual", dockMat, phoneMat, screenOnMat, true);
@@ -442,7 +545,58 @@ namespace SaveEnergyEG.Editor
             p.transform.localRotation = Quaternion.Euler(-18f, 0f, 0f);
             var s = F.Box(root.transform, "PhoneScreen", new Vector3(0f, 0.22f, -0.022f), new Vector3(0.18f, 0.32f, 0.01f), screen);
             s.transform.localRotation = Quaternion.Euler(-18f, 0f, 0f);
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 0.3f, -0.35f), C("4ADE80"), 1.3f, 3.2f);
+            if (isOn) F.Box(root.transform, "ChargingIndicator", new Vector3(0f, .27f, -.04f),
+                new Vector3(.065f, .10f, .012f), F.GetMaterial("BedroomChargingIndicator", C("C2DEC5"), 0f, .4f, C("A8DBB3") * .7f));
+            return root;
+        }
+
+        private static EnergyAppliance CreateAquariumPump(Transform parent, Vector3 pos)
+        {
+            var go = new GameObject("AquariumPump");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var trigger = go.AddComponent<SphereCollider>();
+            trigger.radius = 1.85f;
+            trigger.isTrigger = true;
+
+            var on = BuildAquarium(go.transform, "OnVisual", true);
+            var off = BuildAquarium(go.transform, "OffVisual", false);
+            off.SetActive(false);
+            return WireAppliance(go, "Aquarium Pump", 8, on, off, new Vector3(0f, 1f, 0f));
+        }
+
+        private static GameObject BuildAquarium(Transform parent, string name, bool isOn)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent, false);
+            var frame = F.GetMaterial("BedroomTankFrame", C("32464A"), .35f, .6f);
+            var water = F.GetMaterial("BedroomTankWater", C("559CAB"), .1f, .7f, C("39758A") * .25f);
+            var gold = F.GetMaterial("BedroomFish", C("E6A15E"), .05f, .45f);
+            var pump = F.GetMaterial("BedroomPumpCase", C("263A40"), .15f, .5f);
+            var indicator = F.GetMaterial(isOn ? "BedroomPumpOn" : "BedroomPumpOff",
+                isOn ? C("9EE8C4") : C("455957"), 0f, .4f,
+                isOn ? C("76DBB0") * 1.5f : Color.black);
+
+            F.Box(root.transform, "TankBase", new Vector3(0f, .055f, 0f), new Vector3(1.1f, .11f, .57f), frame);
+            F.Box(root.transform, "Water", new Vector3(0f, .18f, 0f), new Vector3(1.02f, .12f, .50f), water);
+            foreach (float x in new[] { -.53f, .53f })
+                F.Box(root.transform, "TankSide", new Vector3(x, .35f, 0f), new Vector3(.045f, .58f, .57f), frame);
+            foreach (float z in new[] { -.27f, .27f })
+                F.Box(root.transform, "TankRim", new Vector3(0f, .65f, z), new Vector3(1.1f, .055f, .045f), frame);
+            F.Box(root.transform, "TankBack", new Vector3(0f, .38f, .28f), new Vector3(1.02f, .52f, .025f), water);
+            foreach (float x in new[] { -.26f, .02f })
+                F.Sphere(root.transform, "Fish", new Vector3(x, .37f, -.12f), new Vector3(.15f, .085f, .06f), gold);
+            F.Box(root.transform, "FilterPump", new Vector3(.41f, .38f, .18f), new Vector3(.14f, .4f, .14f), pump);
+            F.Box(root.transform, "PumpIndicator", new Vector3(.41f, .55f, .10f),
+                new Vector3(.065f, .04f, .012f), indicator);
+            if (isOn)
+            {
+                foreach (float y in new[] { .27f, .39f, .52f })
+                    F.Sphere(root.transform, "AirBubble", new Vector3(.33f, y, -.10f),
+                        new Vector3(.06f, .06f, .06f),
+                        F.GetMaterial("BedroomAirBubble", C("BCE6E5"), 0f, .7f, C("78C5D0") * .25f));
+                F.AddPointLight(root.transform, new Vector3(0f, .45f, -.25f), C("8BCDDD"), .7f, 2.5f);
+            }
             return root;
         }
 

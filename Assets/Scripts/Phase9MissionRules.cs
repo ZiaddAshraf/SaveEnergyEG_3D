@@ -26,16 +26,16 @@ namespace SaveEnergyEG
     public static class Phase9MissionCatalog
     {
         // Device order: Living TV, Light, Fan, AC; Kitchen Microwave, Oven, Light, Kettle, Fridge;
-        // Bedroom Ceiling, Bedside, Computer, TV, Charger.
+        // Bedroom Main Light, Bedside, Computer, TV, Charger, Aquarium Pump.
         public static readonly string[][] DeviceNames =
         {
             new[] { "Television", "Ceiling Light", "Electric Fan", "Air Conditioner" },
             new[] { "Microwave", "Oven", "Kitchen Light", "Electric Kettle", "Refrigerator" },
-            new[] { "Bedroom Ceiling Light", "Bedside Lamp", "Computer", "Television", "Phone Charger" }
+            new[] { "Bedroom Main Light", "Bedside Lamp", "Computer", "Television", "Phone Charger", "Aquarium Pump" }
         };
         public static readonly int[][] Units =
         {
-            new[] { 20, 10, 15, 55 }, new[] { 25, 45, 10, 20, 40 }, new[] { 15, 10, 50, 35, 10 }
+            new[] { 20, 10, 15, 55 }, new[] { 25, 45, 10, 20, 40 }, new[] { 15, 10, 50, 35, 10, 8 }
         };
         public static readonly string[] RoomNames = { "Living Room", "Kitchen", "Bedroom" };
 
@@ -52,9 +52,9 @@ namespace SaveEnergyEG
                 new MissionSpec("L2_Closed", "Kitchen closed", "Four idle devices OFF · Fridge ON · Bonus under 100s", "A safe kitchen still needs refrigeration.", 1, 2, 0, 1|2|4|8, 16, 0, MissionBonus.NeverEssentialOff, MissionBonus.FinishUnder, bonusBSeconds:100)
             },
             {
-                new MissionSpec("L3_Campaign", "Lights out", "Five devices OFF · Unplug charger · Exit · Bonus under 130s", "Find the wall switch, device buttons and charger socket.", 2, 0, 0, 1|2|4|8|16, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:130),
-                new MissionSpec("L3_Screens", "Bedroom sweep", "All five devices OFF · Exit · Bonus under 115s", "Search the whole room for every control.", 2, 1, 0, 1|2|4|8|16, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:115),
-                new MissionSpec("L3_Quiet", "Quiet night", "All five devices OFF · Exit · Bonus under 105s", "An idle charger still draws modeled load.", 2, 2, 0, 1|2|4|8|16, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:105)
+                new MissionSpec("L3_Campaign", "Safe bedtime", "Five idle devices OFF · Aquarium pump ON · Exit · Bonus under 110s", "Unplug idle devices, but leave the aquarium pump running for the fish.", 2, 0, 0, 1|2|4|8|16, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:110),
+                new MissionSpec("L3_Screens", "Reading time", "Main light and screens OFF · Bedside lamp and pump ON · Exit", "Use the bedside lamp for reading; keep the aquarium pump running.", 2, 1, 0, 1|4|8|16, 2|32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:100),
+                new MissionSpec("L3_Quiet", "Empty bedroom", "Five idle devices OFF · Aquarium pump ON · Exit · Bonus under 90s", "An empty room needs no lights or screens, but living things still need care.", 2, 2, 0, 1|2|4|8|16, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:90)
             }
         };
 
@@ -79,7 +79,7 @@ namespace SaveEnergyEG
         public int Combo => combo;
         public int Mistakes => mistakes;
         public int ComboPoints => comboAward;
-        public bool EssentialAtRisk => Spec.Room == 1 && !on[4];
+        public bool EssentialAtRisk => (Spec.Room == 1 && !on[4]) || (Spec.Room == 2 && !on[5]);
         public int InitialLoad { get; private set; }
         public int TargetMaxLoad { get { int value = InitialLoad; for (int i = 0; i < units.Length; i++) if ((Spec.OffMask & (1 << i)) != 0) value -= units[i]; return value; } }
         public int CurrentLoad { get { int value = 0; for (int i = 0; i < on.Length; i++) if (on[i]) value += units[i]; return value; } }
