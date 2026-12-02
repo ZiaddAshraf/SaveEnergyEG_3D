@@ -164,8 +164,7 @@ namespace SaveEnergyEG
                 targetChip.anchoredPosition = point;
             }
             targetKey.text = player.LastInputWasGamepad ? "A" : "E";
-            bool wallPlug = target.transform.Find("WallSocket") != null ||
-                (target.ApplianceName == "Electric Fan" && mission.Room == 0);
+            bool wallPlug = target.transform.Find("WallSocket") != null;
             targetAction.text = wallPlug ? (target.IsOn ? "UNPLUG" : "PLUG IN") : (target.IsOn ? "SWITCH OFF" : "SWITCH ON");
             targetDevice.text = target.ApplianceName;
             targetKeyBackground.color = target.IsOn ? Lime : Amber;

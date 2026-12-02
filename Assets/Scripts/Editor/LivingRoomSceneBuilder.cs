@@ -17,6 +17,16 @@ namespace SaveEnergyEG.Editor
             Build();
             CommandLineBuild.BuildWindows();
         }
+        public static void BuildVerifyAndWindows()
+        {
+            Build();
+            string report = PlayModeGameplayVerifier.RunAllTests();
+            if (!report.Contains("100% SUCCESS"))
+                throw new InvalidOperationException(report);
+            Debug.Log(report);
+            Phase9MissionRulesTests.VerifyAll();
+            CommandLineBuild.BuildWindows();
+        }
         private static readonly Color Navy = C("102F3B");
         private static readonly Color Green = C("147D54");
         private static readonly Color Muted = C("526D72");
@@ -207,8 +217,9 @@ namespace SaveEnergyEG.Editor
             var appliances = new EnergyAppliance[4];
             appliances[0] = CreateTVAppliance(appRoot.transform, new Vector3(0f, 0.56f, 3.05f));
             appliances[1] = CreateLampAppliance(appRoot.transform, new Vector3(2.3f, 2.3f, 3.72f));
-            appliances[2] = CreateFanAppliance(appRoot.transform, new Vector3(5.7f, 0f, -2.1f));
+            appliances[2] = CreatePhoneCharger(appRoot.transform, new Vector3(1.65f, .59f, 3.05f));
             appliances[3] = CreateACAppliance(appRoot.transform, new Vector3(5.2f, 2.0f, 3.68f));
+            ApplianceControlPlacement.WallPlug(appliances[2], new Vector3(2.45f, .72f, 3.77f), 0f, true);
 
             var serializedLevel = new SerializedObject(level);
             var arrayProp = serializedLevel.FindProperty("appliances");
@@ -404,92 +415,54 @@ namespace SaveEnergyEG.Editor
             return root;
         }
 
-        private static EnergyAppliance CreateFanAppliance(Transform parent, Vector3 pos)
+        private static EnergyAppliance CreatePhoneCharger(Transform parent, Vector3 pos)
         {
-            var go = new GameObject("ElectricFan");
+            var go = new GameObject("PhoneCharger");
             go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(7.73f, 0.65f, pos.z);
+            go.transform.position = pos;
+            var trigger = go.AddComponent<SphereCollider>();
+            trigger.radius = 1.7f;
+            trigger.isTrigger = true;
 
-            var bodyCollider = new GameObject("FanBodyCollider");
-            bodyCollider.transform.SetParent(go.transform, false);
-            bodyCollider.transform.position = pos;
-            var col = bodyCollider.AddComponent<CapsuleCollider>();
-            col.center = new Vector3(0f, 0.65f, 0f);
-            col.radius = 0.38f;
-            col.height = 1.3f;
+            var caseMat = F.GetMaterial("LoungePhoneCase", C("26383B"), .25f, .6f);
+            var padMat = F.GetMaterial("LoungePhoneChargingPad", C("E5E9E0"), .08f, .4f);
+            var screenOn = F.GetMaterial("LoungePhoneScreenOn", C("75C9C2"), .05f, .7f, C("56C9C5") * .75f);
+            var screenOff = F.GetMaterial("LoungePhoneScreenOff", C("35484C"), .05f, .45f);
+            var on = BuildChargingPhone(go.transform, "OnVisual", caseMat, padMat, screenOn, true);
+            var off = BuildChargingPhone(go.transform, "OffVisual", caseMat, padMat, screenOff, false);
+            off.SetActive(false);
 
-            var trig = go.AddComponent<SphereCollider>();
-            trig.center = new Vector3(-0.3f, -0.2f, 0f);
-            trig.radius = 1.45f;
-            trig.isTrigger = true;
-
-            var bodyMat = F.GetMaterial("FanBody", C("DCE7EA"), 0.25f, 0.6f);
-            var darkMat = F.GetMaterial("MetalDark", C("1B2A30"), 0.6f, 0.5f);
-            var bladeOnMat = F.GetMaterial("FanBladeOn", C("38BDF8"), 0.1f, 0.6f, C("0EA5E9") * 0.4f);
-            var bladeOffMat = F.GetMaterial("FanBladeOff", C("94A3B8"), 0.1f, 0.4f);
-
-            F.Box(go.transform, "SocketPlate", Vector3.zero, new Vector3(0.08f, 0.32f, 0.32f), bodyMat);
-            F.Box(go.transform, "SocketOpening", new Vector3(-0.046f, 0f, 0f), new Vector3(0.015f, 0.18f, 0.18f), darkMat);
-            F.Box(go.transform, "CableAlongFloor", new Vector3(-1.02f, -0.55f, 0f), new Vector3(2.04f, 0.035f, 0.035f), darkMat);
-            F.Box(go.transform, "CableUpWall", new Vector3(-0.09f, -0.28f, 0f), new Vector3(0.035f, 0.55f, 0.035f), darkMat);
-
-            var onVis = CreateStateRoot(go.transform, "OnVisual", pos, out var onAnchor);
-            var offVis = CreateStateRoot(go.transform, "OffVisual", pos, out var offAnchor);
-            BuildFanMesh(onAnchor, "Fan", bodyMat, darkMat, bladeOnMat, true, out var rotatingRotor);
-            BuildFanMesh(offAnchor, "Fan", bodyMat, darkMat, bladeOffMat, false, out _);
-            F.Box(onVis.transform, "PlugInserted", new Vector3(-0.13f, 0f, 0f), new Vector3(0.20f, 0.15f, 0.15f), darkMat);
-            F.Box(offVis.transform, "PlugPulled", new Vector3(-0.32f, -0.18f, 0f), new Vector3(0.20f, 0.15f, 0.15f), darkMat);
-            offVis.SetActive(false);
-
-            var prompt = F.CreateWorldPrompt(go.transform, new Vector3(-0.2f, 0.85f, 0f), font);
-            var feedback = F.CreateWorldFeedback(go.transform, new Vector3(-0.2f, 1.35f, 0f), font);
-
-            var comp = go.AddComponent<EnergyAppliance>();
-            F.SetField(comp, "applianceName", "Electric Fan");
-            F.SetField(comp, "energyUnits", 15);
-            F.SetField(comp, "onVisual", onVis);
-            F.SetField(comp, "offVisual", offVis);
-            F.SetField(comp, "rotatingPart", rotatingRotor);
-            F.SetField(comp, "rotationAxis", Vector3.forward);
-            F.SetField(comp, "rotationSpeed", 540f);
-            F.SetField(comp, "promptRoot", prompt.root);
-            F.SetField(comp, "promptText", prompt.label);
-            F.SetField(comp, "feedbackRoot", feedback.root);
-            F.SetField(comp, "feedbackText", feedback.label);
-            return comp;
+            var prompt = F.CreateWorldPrompt(go.transform, new Vector3(0f, .55f, 0f), font);
+            var feedback = F.CreateWorldFeedback(go.transform, new Vector3(0f, 1.05f, 0f), font);
+            var appliance = go.AddComponent<EnergyAppliance>();
+            F.SetField(appliance, "applianceName", "Phone Charger");
+            F.SetField(appliance, "energyUnits", 8);
+            F.SetField(appliance, "onVisual", on);
+            F.SetField(appliance, "offVisual", off);
+            F.SetField(appliance, "promptRoot", prompt.root);
+            F.SetField(appliance, "promptText", prompt.label);
+            F.SetField(appliance, "feedbackRoot", feedback.root);
+            F.SetField(appliance, "feedbackText", feedback.label);
+            return appliance;
         }
 
-        private static GameObject BuildFanMesh(Transform parent, string name, Material body, Material dark, Material blade, bool isOn, out Transform rotor)
+        private static GameObject BuildChargingPhone(Transform parent, string name, Material phone,
+            Material pad, Material screen, bool charging)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            F.Cyl(root.transform, "Base", new Vector3(0f, 0.04f, 0f), new Vector3(0.58f, 0.04f, 0.58f), body);
-            F.Cyl(root.transform, "Pole", new Vector3(0f, 0.55f, 0f), new Vector3(0.08f, 0.52f, 0.08f), dark);
-            F.Box(root.transform, "Motor", new Vector3(0f, 1.08f, 0.06f), new Vector3(0.24f, 0.24f, 0.30f), body);
-
-            var rotorObj = new GameObject("Blades");
-            rotorObj.transform.SetParent(root.transform, false);
-            rotorObj.transform.localPosition = new Vector3(0f, 1.08f, -0.14f);
-            F.Cyl(rotorObj.transform, "Hub", Vector3.zero, new Vector3(0.14f, 0.05f, 0.14f), dark).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            for (int i = 0; i < 3; i++)
+            F.Box(root.transform, "ChargingPad", new Vector3(0f, .015f, 0f),
+                new Vector3(.4f, .035f, .55f), pad);
+            F.Box(root.transform, "PhoneCase", new Vector3(0f, .058f, 0f),
+                new Vector3(.27f, .045f, .45f), phone);
+            F.Box(root.transform, "PhoneScreen", new Vector3(0f, .085f, -.015f),
+                new Vector3(.235f, .012f, .37f), screen);
+            if (charging)
             {
-                var bladeArm = new GameObject("BladeArm" + i).transform;
-                bladeArm.SetParent(rotorObj.transform, false);
-                bladeArm.localRotation = Quaternion.Euler(0f, 0f, i * 120f);
-                var bladePart = F.Box(bladeArm, "Blade", new Vector3(0f, 0.20f, 0f), new Vector3(0.18f, 0.35f, 0.03f), blade);
-                bladePart.transform.localRotation = Quaternion.Euler(0f, 0f, 18f);
+                F.Box(root.transform, "ChargeSymbol", new Vector3(0f, .095f, -.02f),
+                    new Vector3(.045f, .008f, .10f), pad);
+                F.AddPointLight(root.transform, new Vector3(0f, .2f, -.12f), C("8EDFD5"), .5f, 1.5f);
             }
-            for (int i = 0; i < 16; i++)
-            {
-                float angle = i * Mathf.PI * 2f / 16f;
-                var rim = F.Box(root.transform, "SafetyGuard" + i,
-                    new Vector3(Mathf.Cos(angle) * 0.43f, 1.08f + Mathf.Sin(angle) * 0.43f, -0.24f),
-                    new Vector3(0.18f, 0.025f, 0.025f), body);
-                rim.transform.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg + 90f);
-            }
-            rotor = rotorObj.transform;
-
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 1.08f, -0.25f), C("7DD3FC"), 1.5f, 3.8f);
             return root;
         }
 
@@ -579,7 +552,7 @@ namespace SaveEnergyEG.Editor
         {
             var card = P(parent, name + "Card", x, 2, 160, 56, Color.white);
             T(card, "Heading", title, 0, 13, 150, 16, 11, Muted, true, TextAlignmentOptions.Center);
-            var value = T(card, "Value", name == "Time" ? "45s" : (name == "Consumption" ? "100" : "0"), 0, -9, 150, 30, 20, Navy, true, TextAlignmentOptions.Center);
+            var value = T(card, "Value", name == "Time" ? "45s" : (name == "Consumption" ? "93" : "0"), 0, -9, 150, 30, 20, Navy, true, TextAlignmentOptions.Center);
             Set(level, field, value);
         }
 

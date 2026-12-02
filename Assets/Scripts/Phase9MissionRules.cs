@@ -25,26 +25,26 @@ namespace SaveEnergyEG
 
     public static class Phase9MissionCatalog
     {
-        // Device order: Living TV, Light, Fan, AC; Kitchen Microwave, Oven, Light, Kettle, Fridge;
+        // Device order: Living TV, Light, Phone Charger, AC; Kitchen Microwave, Oven, Light, Kettle, Fridge;
         // Bedroom Main Light, Bedside, Computer, TV, Charger, Aquarium Pump, Fan, AC.
         public static readonly string[][] DeviceNames =
         {
-            new[] { "Television", "Ceiling Light", "Electric Fan", "Air Conditioner" },
+            new[] { "Television", "Ceiling Light", "Phone Charger", "Air Conditioner" },
             new[] { "Microwave", "Oven", "Kitchen Light", "Electric Kettle", "Refrigerator" },
             new[] { "Bedroom Main Light", "Bedside Lamp", "Computer", "Television", "Phone Charger", "Aquarium Pump", "Electric Fan", "Air Conditioner" }
         };
         public static readonly int[][] Units =
         {
-            new[] { 20, 10, 15, 55 }, new[] { 25, 45, 10, 20, 40 }, new[] { 15, 10, 50, 35, 10, 8, 18, 60 }
+            new[] { 20, 10, 8, 55 }, new[] { 25, 45, 10, 20, 40 }, new[] { 15, 10, 50, 35, 10, 8, 18, 60 }
         };
         public static readonly string[] RoomNames = { "Living Room", "Kitchen", "Bedroom" };
 
         private static readonly MissionSpec[,] Specs =
         {
             {
-                new MissionSpec("L1_Campaign", "Cool the room wisely", "TV and AC OFF · Fan ON · Light optional", "A fan can provide comfort with less modeled load than the AC.", 0, 0, 0, 1|8, 4, 2, MissionBonus.OptionalOff, MissionBonus.NoMistakes, bonusADevice:1),
-                new MissionSpec("L1_Empty", "Empty room", "Switch all four devices OFF", "An empty room needs neither cooling nor light.", 0, 1, 0, 1|2|4|8, 0, 0, MissionBonus.FinishUnder, MissionBonus.NoMistakes, bonusASeconds:90),
-                new MissionSpec("L1_Evening", "Evening light", "TV and AC OFF · Fan and light ON", "Keep useful comfort and light while removing idle loads.", 0, 2, 0, 1|8, 2|4, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:75)
+                new MissionSpec("L1_Campaign", "Switch off idle devices", "Turn off TV, light, phone charger and AC", "Unplug the idle phone charger and turn off devices nobody is using.", 0, 0, 0, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120),
+                new MissionSpec("L1_Empty", "Empty room", "Switch all four devices OFF", "An empty room needs no lights, cooling, television or charging phone.", 0, 1, 0, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120),
+                new MissionSpec("L1_Evening", "Before bed", "Turn off all four devices before leaving", "Switch off the TV, light and AC, then unplug the phone charger.", 0, 2, 0, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:110)
             },
             {
                 new MissionSpec("L2_Campaign", "Save power, protect food", "Four idle devices OFF · Fridge ON · Bonus under 110s", "Cooling food is essential; find the controls for the idle appliances.", 1, 0, 0, 1|2|4|8, 16, 0, MissionBonus.NeverEssentialOff, MissionBonus.FinishUnder, bonusBSeconds:110),

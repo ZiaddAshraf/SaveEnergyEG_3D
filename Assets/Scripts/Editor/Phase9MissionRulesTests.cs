@@ -20,15 +20,17 @@ namespace SaveEnergyEG.Editor
         }
 
         [Test]
-        public void LivingRoomRequiresFanAndWaitsForFinish()
+        public void LivingRoomRequiresAllFourDevicesOffInAnyOrder()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(0, 0));
-            run.Toggle(0, 1); run.Toggle(3, 2);
+            run.Toggle(3, 1); run.Toggle(0, 2);
+            Assert.That(run.CanFinish, Is.False);
+            run.Toggle(2, 3); run.Toggle(1, 4);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.Ended, Is.False);
-            run.Toggle(1, 3); // Optional bonus before submitting.
             Assert.That(run.TryFinish(), Is.True);
-            Assert.That(run.CurrentLoad, Is.EqualTo(15));
+            Assert.That(run.CurrentLoad, Is.Zero);
+            Assert.That(run.TargetCount, Is.EqualTo(4));
             Assert.That(run.BonusAComplete, Is.True);
             Assert.That(run.Stars, Is.EqualTo(3));
         }

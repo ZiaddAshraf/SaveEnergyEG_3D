@@ -114,7 +114,7 @@ namespace SaveEnergyEG
                     isMistake ? new Color32(255, 123, 107, 255) : new Color32(185, 228, 114, 255), isMistake);
             Debug.Log("[Phase9] " + appliance.ApplianceName + "=" + (Run.IsOn(index) ? "ON" : "OFF") +
                 " score=" + Run.Score + " load=" + Run.CurrentLoad + " feedback=" + LastFeedback);
-            if (Run.CanFinish && (Room == 2 || Run.Spec.Variant == 0))
+            if (Run.CanFinish && (Room == 0 || Room == 2 || Run.Spec.Variant == 0))
             {
                 FinishMission();
                 return;
@@ -124,7 +124,7 @@ namespace SaveEnergyEG
 
         private static string ContextFor(int room, int index)
         {
-            if (room == 0) return index == 3 ? "AC 55 vs fan 15" : index == 0 ? "Unwatched TV" : "Optional light";
+            if (room == 0) return index == 3 ? "Idle cooling" : index == 2 ? "Idle charger" : index == 0 ? "Unwatched TV" : "Unused light";
             if (room == 1) return index == 1 ? "Oven: largest idle load" : index == 0 ? "Idle microwave" : index == 3 ? "Kettle finished" : "Unused light";
             return index == 4 ? "Idle charger" : index == 2 ? "Computer shutdown" : index == 1 ? "Last bedside light" : "Nighttime device";
         }
@@ -139,10 +139,10 @@ namespace SaveEnergyEG
                 return "Device restored. Check the mission objective before leaving it ON.";
             if (room == 0)
             {
-                if (index == 3) return "The AC uses 55 modeled load units; the fan uses 15. Keep the fan for comfort in this scenario.";
+                if (index == 3) return "The unused AC adds 55 modeled load units. Turn it off at the wall switch.";
                 if (index == 0) return "An unwatched television adds 20 modeled load units. Switch it OFF when nobody is using it.";
                 if (index == 1) return "An empty room does not need its ceiling light. This switch saves 10 modeled units.";
-                return "A fan provides comfort with a smaller modeled load than the AC. Follow the room objective.";
+                return "Unplug the idle phone charger from the wall socket; it is not needed in an empty room.";
             }
             if (room == 1)
             {

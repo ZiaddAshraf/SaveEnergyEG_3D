@@ -83,14 +83,14 @@ namespace SaveEnergyEG.Editor
                 sb.AppendLine("[FAIL] Expected 4 appliances, found " + appliances.Length);
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Appliances: 4 appliances found (TV, Lamp, Fan, AC).");
+            sb.AppendLine("[PASS] Appliances: 4 appliances found (TV, Lamp, Phone Charger, AC).");
 
             var tv = GameObject.Find("Television").GetComponent<EnergyAppliance>();
             var lamp = GameObject.Find("CeilingLight").GetComponent<EnergyAppliance>();
-            var fan = GameObject.Find("ElectricFan").GetComponent<EnergyAppliance>();
+            var phone = GameObject.Find("PhoneCharger")?.GetComponent<EnergyAppliance>();
             var ac = GameObject.Find("AirConditioner").GetComponent<EnergyAppliance>();
 
-            if (tv == null || lamp == null || fan == null || ac == null)
+            if (tv == null || lamp == null || phone == null || ac == null || GameObject.Find("ElectricFan") != null)
             {
                 sb.AppendLine("[FAIL] One or more specific appliances not found.");
                 return sb.ToString();
@@ -103,13 +103,14 @@ namespace SaveEnergyEG.Editor
                 return sb.ToString();
             }
             if (lamp.transform.Find("LightSwitchPlate") == null || ac.transform.Find("ACSwitchPlate") == null ||
-                fan.transform.Find("SocketPlate") == null || fan.transform.Find("CableAlongFloor") == null ||
-                lamp.transform.position.z < 3f || ac.transform.position.z < 3f || fan.transform.position.x < 7f)
+                phone.transform.Find("WallSocket") == null || phone.transform.Find("OnVisual") == null ||
+                lamp.transform.position.z < 3f || ac.transform.position.z < 3f ||
+                phone.transform.Find("OnVisual").position.x < 1f || phone.transform.position.z < 3f)
             {
-                sb.AppendLine("[FAIL] Wall switches or fan outlet are missing or misplaced.");
+                sb.AppendLine("[FAIL] Wall switches or phone charging socket are missing or misplaced.");
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Expanded floor, wall switches, and fan outlet/cable verified.");
+            sb.AppendLine("[PASS] Expanded floor, wall switches, and phone charging socket verified.");
 
             // 6. Level Controller Check
             var levelObj = GameObject.Find("LivingRoomGameplay");
@@ -126,12 +127,12 @@ namespace SaveEnergyEG.Editor
             level.ResetRound();
 
             // Initial state verification
-            if (!tv.IsOn || !lamp.IsOn || !fan.IsOn || !ac.IsOn)
+            if (!tv.IsOn || !lamp.IsOn || !phone.IsOn || !ac.IsOn)
             {
                 sb.AppendLine("[FAIL] All appliances must start ON.");
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Initial State: All 4 appliances ON, Energy Consumption = 100 units.");
+            sb.AppendLine("[PASS] Initial State: All 4 appliances ON, Energy Consumption = 93 units.");
 
             // Test TV Proximity and Interaction
             playerObj.transform.position = tv.transform.position + new Vector3(0f, 0f, -1.0f); // Walk close to the current TV position.
@@ -154,12 +155,12 @@ namespace SaveEnergyEG.Editor
                 sb.AppendLine("[FAIL] TV did not switch OFF upon interaction.");
                 return sb.ToString();
             }
-            if (level.Score != 10 || level.EnergySaved != 20 || level.EnergyConsumption != 80)
+            if (level.Score != 10 || level.EnergySaved != 20 || level.EnergyConsumption != 73)
             {
                 sb.AppendLine($"[FAIL] TV score mismatch: Score={level.Score}, Saved={level.EnergySaved}, Consumption={level.EnergyConsumption}");
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Interaction 1 (TV): Turned OFF, +10 points, Saved=20, Consumption=80.");
+            sb.AppendLine("[PASS] Interaction 1 (TV): Turned OFF, +10 points, Saved=20, Consumption=73.");
 
             // Test Lamp Interaction
             ComboManager.Reset();
@@ -169,42 +170,42 @@ namespace SaveEnergyEG.Editor
             updateMethod.Invoke(player, null);
             player.TryInteract();
 
-            if (lamp.IsOn || level.Score != 20 || level.EnergySaved != 30 || level.EnergyConsumption != 70)
+            if (lamp.IsOn || level.Score != 20 || level.EnergySaved != 30 || level.EnergyConsumption != 63)
             {
                 sb.AppendLine($"[FAIL] Lamp score mismatch: Score={level.Score}, Saved={level.EnergySaved}, Consumption={level.EnergyConsumption}");
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Interaction 2 (Lamp): Turned OFF, +10 points (total 20), Saved=30, Consumption=70.");
+            sb.AppendLine("[PASS] Interaction 2 (Lamp): Turned OFF, +10 points (total 20), Saved=30, Consumption=63.");
 
-            // Test Fan Interaction
+            // Unplug the charging phone at the wall socket.
             ComboManager.Reset();
             player.UnregisterNearbyAppliance(lamp);
-            playerObj.transform.position = new Vector3(7.0f, 0f, -2.1f); // Walk to the fan's wall outlet.
-            player.RegisterNearbyAppliance(fan);
+            playerObj.transform.position = new Vector3(2.45f, 0f, 3.05f);
+            player.RegisterNearbyAppliance(phone);
             updateMethod.Invoke(player, null);
             player.TryInteract();
 
-            if (fan.IsOn || level.Score != 30 || level.EnergySaved != 45 || level.EnergyConsumption != 55)
+            if (phone.IsOn || level.Score != 30 || level.EnergySaved != 38 || level.EnergyConsumption != 55)
             {
-                sb.AppendLine($"[FAIL] Fan score mismatch: Score={level.Score}, Saved={level.EnergySaved}, Consumption={level.EnergyConsumption}");
+                sb.AppendLine($"[FAIL] Phone score mismatch: Score={level.Score}, Saved={level.EnergySaved}, Consumption={level.EnergyConsumption}");
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Interaction 3 (Fan): Turned OFF, +10 points (total 30), Saved=45, Consumption=55.");
+            sb.AppendLine("[PASS] Interaction 3 (Phone): Unplugged, +10 points (total 30), Saved=38, Consumption=55.");
 
             // Test AC Interaction (Final appliance -> Victory)
             ComboManager.Reset();
-            player.UnregisterNearbyAppliance(fan);
+            player.UnregisterNearbyAppliance(phone);
             playerObj.transform.position = new Vector3(5.2f, 0f, 3.0f); // Walk to the AC wall switch.
             player.RegisterNearbyAppliance(ac);
             updateMethod.Invoke(player, null);
             player.TryInteract();
 
-            if (ac.IsOn || level.Score != 40 || level.EnergySaved != 100 || level.EnergyConsumption != 0)
+            if (ac.IsOn || level.Score != 40 || level.EnergySaved != 93 || level.EnergyConsumption != 0)
             {
                 sb.AppendLine($"[FAIL] AC score mismatch: Score={level.Score}, Saved={level.EnergySaved}, Consumption={level.EnergyConsumption}");
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Interaction 4 (AC): Turned OFF, +10 points (total 40), Saved=100, Consumption=0.");
+            sb.AppendLine("[PASS] Interaction 4 (AC): Turned OFF, +10 points (total 40), Saved=93, Consumption=0.");
 
             // 8. Victory Evaluation
             if (!level.HasEnded || !level.DidWin)
@@ -228,7 +229,7 @@ namespace SaveEnergyEG.Editor
             player.SetCanMove(true);
 
             ac.Interact(); // Turn AC back on
-            if (!ac.IsOn || level.Score != 30 || level.EnergySaved != 45 || level.EnergyConsumption != 55)
+            if (!ac.IsOn || level.Score != 30 || level.EnergySaved != 38 || level.EnergyConsumption != 55)
             {
                 sb.AppendLine($"[FAIL] Toggle ON mismatch: Score={level.Score}, Saved={level.EnergySaved}, Consumption={level.EnergyConsumption}");
                 return sb.ToString();
@@ -238,12 +239,12 @@ namespace SaveEnergyEG.Editor
             // Turn AC back off to restore full win
             ComboManager.Reset();
             ac.Interact();
-            if (ac.IsOn || level.Score != 40 || level.EnergySaved != 100 || level.EnergyConsumption != 0)
+            if (ac.IsOn || level.Score != 40 || level.EnergySaved != 93 || level.EnergyConsumption != 0)
             {
                 sb.AppendLine($"[FAIL] Re-toggle OFF mismatch: Score={level.Score}, Saved={level.EnergySaved}");
                 return sb.ToString();
             }
-            sb.AppendLine("[PASS] Re-toggle OFF: Turned AC back OFF -> Score=40, Saved=100, Consumption=0.");
+            sb.AppendLine("[PASS] Re-toggle OFF: Turned AC back OFF -> Score=40, Saved=93, Consumption=0.");
 
             // Restore scene to fresh initial state
             LivingRoomSceneBuilder.Build();

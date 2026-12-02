@@ -57,7 +57,7 @@ namespace SaveEnergyEG
 
         private static readonly string[] RoomCaptions =
         {
-            "Turn TV and AC off. Keep the fan on.",
+            "Turn off the TV, light and AC. Unplug the phone charger.",
             "Turn off waste — keep the fridge ON!",
             "Shut down screens; bedside lamp goes last."
         };
