@@ -12,6 +12,8 @@ namespace SaveEnergyEG
         private static GameAudio instance;
         private AudioSource effects;
         private AudioSource ambience;
+        private AudioSource tension;
+        private float timePressure;
         private AudioListener fallbackListener;
         private AudioClip click;
         private AudioClip switchOff;
@@ -54,6 +56,13 @@ namespace SaveEnergyEG
             ambience.playOnAwake = false;
             ambience.spatialBlend = 0f;
             ambience.loop = true;
+            tension = gameObject.AddComponent<AudioSource>();
+            tension.playOnAwake = false;
+            tension.spatialBlend = 0f;
+            tension.loop = true;
+            tension.clip = TensionLoop();
+            tension.volume = 0f;
+            tension.Play();
             click = Tone("Soft UI click", 0.045f, t => 0.55f * Math.Sin(2 * Math.PI * (650 + 350 * t) * t));
             switchOff = Tone("Energy saved", 0.16f, t => Math.Sin(2 * Math.PI * (650 + 550 * t) * t) + 0.2 * Math.Sin(2 * Math.PI * 1600 * t));
             switchOn = Tone("Power on", 0.13f, t => Math.Sin(2 * Math.PI * (570 - 180 * t) * t));
@@ -82,8 +91,15 @@ namespace SaveEnergyEG
 
         private void Update()
         {
+            float blend = Mathf.SmoothStep(0f, 1f, timePressure);
             float targetVol = IsMuted ? 0f : MusicGain;
-            if (ambience != null && !Mathf.Approximately(ambience.volume, targetVol)) ambience.volume = targetVol;
+            if (ambience != null) ambience.volume = Mathf.MoveTowards(ambience.volume, targetVol * (1f - blend * .7f), Time.unscaledDeltaTime * .7f);
+            if (tension != null) tension.volume = Mathf.MoveTowards(tension.volume, targetVol * blend * .75f, Time.unscaledDeltaTime * .7f);
+        }
+
+        public static void SetTimePressure(float amount)
+        {
+            if (instance != null) instance.timePressure = Mathf.Clamp01(amount);
         }
 
         public static void SetMuted(bool muted)
@@ -120,6 +136,7 @@ namespace SaveEnergyEG
 
         private void HookButtons(Scene scene, LoadSceneMode mode)
         {
+            timePressure = 0f;
             EnsureListener();
             foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include))
                 button.onClick.AddListener(PlayClick);
@@ -231,6 +248,24 @@ namespace SaveEnergyEG
                 samples[i] = (float)(0.18 * envelope * (Math.Sin(2 * Math.PI * note * t) + 0.12 * Math.Sin(4 * Math.PI * note * t)));
             }
             var clip = AudioClip.Create("Warm room ambience", count, 1, SampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        private static AudioClip TensionLoop()
+        {
+            const int seconds = 4;
+            var samples = new float[SampleRate * seconds];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                double t = (double)i / SampleRate;
+                double pulse = t % .5;
+                double envelope = Math.Exp(-pulse * 11.0);
+                double seam = Math.Min(1.0, Math.Min(t, seconds - t) * 25.0);
+                samples[i] = (float)(seam * .20 * envelope *
+                    (Math.Sin(2 * Math.PI * 110 * t) + .3 * Math.Sin(2 * Math.PI * 220 * t)));
+            }
+            var clip = AudioClip.Create("Final seconds tension", samples.Length, 1, SampleRate, false);
             clip.SetData(samples, 0);
             return clip;
         }

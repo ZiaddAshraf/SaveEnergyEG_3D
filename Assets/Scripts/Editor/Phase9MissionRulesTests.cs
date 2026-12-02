@@ -73,11 +73,9 @@ namespace SaveEnergyEG.Editor
             Assert.That(safe.BonusAComplete, Is.False);
 
             var delayed = new Phase9MissionRules(Phase9MissionCatalog.Get(1, 0));
-            delayed.Toggle(4, 1); delayed.Tick(800f);
-            Assert.That(delayed.Ended, Is.False);
+            delayed.Toggle(4, 1); delayed.Tick(45f);
+            Assert.That(delayed.Ended, Is.True);
             Assert.That(delayed.CanFinish, Is.False);
-            delayed.Toggle(4, 801);
-            Assert.That(delayed.Ended, Is.False);
         }
 
         [Test]
@@ -89,7 +87,7 @@ namespace SaveEnergyEG.Editor
             run.Toggle(2, 2); run.Toggle(3, 3); run.Toggle(4, 4); run.Toggle(0, 5);
             run.Toggle(6, 6); run.Toggle(7, 7);
             Assert.That(run.CanFinish, Is.True);
-            Assert.That(run.Remaining, Is.Zero);
+            Assert.That(run.Remaining, Is.EqualTo(60f));
             Assert.That(run.Mistakes, Is.Zero);
             Assert.That(run.CurrentLoad, Is.EqualTo(8)); // Only the aquarium pump remains on.
             Assert.That(run.TryFinish(), Is.True);
@@ -135,39 +133,40 @@ namespace SaveEnergyEG.Editor
         }
 
         [Test]
-        public void MissionsDoNotTimeOut()
+        public void MissionTimesOutAtZero()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(0, 1));
             run.Tick(0f);
-            run.Tick(400f);
-            Assert.That(run.IsTimed, Is.False);
-            Assert.That(run.Ended, Is.False);
+            run.Tick(30f);
+            Assert.That(run.IsTimed, Is.True);
+            Assert.That(run.Ended, Is.True);
+            Assert.That(run.Won, Is.False);
         }
 
         [Test]
-        public void AllRoomsAndChallengesHaveNoCountdown()
+        public void AllRoomsAndChallengesHaveCountdown()
         {
             for (int room = 0; room < 3; room++)
             for (int variant = 0; variant < 3; variant++)
             {
                 var run = new Phase9MissionRules(Phase9MissionCatalog.Get(room, variant));
-                Assert.That(run.IsTimed, Is.False);
-                Assert.That(run.Spec.Seconds, Is.Zero);
-                run.Tick(600f);
+                Assert.That(run.IsTimed, Is.True);
+                Assert.That(run.Spec.Seconds, Is.EqualTo(room == 0 ? 30 : room == 1 ? 45 : 60));
+                run.Tick(run.Spec.Seconds - 1f);
                 Assert.That(run.Ended, Is.False);
+                run.Tick(1f);
+                Assert.That(run.Ended, Is.True);
             }
         }
 
         [Test]
-        public void SpeedBonusCanExpireWithoutFailingMission()
+        public void SpeedBonusRequiresFinishingBeforeDeadline()
         {
             var run = new Phase9MissionRules(Phase9MissionCatalog.Get(1, 0));
-            run.Tick(111f);
-            run.Toggle(3, 111); run.Toggle(2, 112); run.Toggle(0, 113); run.Toggle(1, 114);
-            Assert.That(run.BonusBComplete, Is.False);
+            run.Tick(44f);
+            run.Toggle(3, 44); run.Toggle(2, 44); run.Toggle(0, 44); run.Toggle(1, 44);
             Assert.That(run.CanFinish, Is.True);
             Assert.That(run.TryFinish(), Is.True);
-            Assert.That(run.Stars, Is.EqualTo(3));
             Assert.That(run.TimeBonus, Is.GreaterThan(0));
         }
 
@@ -176,8 +175,8 @@ namespace SaveEnergyEG.Editor
         {
             var fast = new Phase9MissionRules(Phase9MissionCatalog.Get(0, 0));
             var slow = new Phase9MissionRules(Phase9MissionCatalog.Get(0, 0));
-            fast.Tick(60f);
-            slow.Tick(260f);
+            fast.Tick(10f);
+            slow.Tick(25f);
             for (int device = 0; device < 4; device++)
             {
                 fast.Toggle(device, fast.Elapsed);
@@ -186,7 +185,7 @@ namespace SaveEnergyEG.Editor
             Assert.That(fast.TryFinish(), Is.True);
             Assert.That(slow.TryFinish(), Is.True);
             Assert.That(fast.Stars, Is.EqualTo(5));
-            Assert.That(slow.Stars, Is.EqualTo(3));
+            Assert.That(slow.Stars, Is.EqualTo(4));
             Assert.That(fast.TimeBonus, Is.GreaterThan(slow.TimeBonus));
             Assert.That(fast.Score, Is.GreaterThan(slow.Score));
         }

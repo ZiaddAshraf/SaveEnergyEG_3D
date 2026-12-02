@@ -82,6 +82,7 @@ namespace SaveEnergyEG
         {
             if (Run == null || endShown || Time.timeScale == 0f) return;
             Run.Tick(Time.deltaTime);
+            GameAudio.SetTimePressure(Run.IsTimed && !Run.Ended ? Mathf.InverseLerp(10f, 0f, Run.Remaining) : 0f);
             if (Run.Ended) ShowEnd();
             else
             {
@@ -114,7 +115,7 @@ namespace SaveEnergyEG
                     isMistake ? new Color32(255, 123, 107, 255) : new Color32(185, 228, 114, 255), isMistake);
             Debug.Log("[Phase9] " + appliance.ApplianceName + "=" + (Run.IsOn(index) ? "ON" : "OFF") +
                 " score=" + Run.Score + " load=" + Run.CurrentLoad + " feedback=" + LastFeedback);
-            if (Run.CanFinish && (Room == 0 || Room == 2 || Run.Spec.Variant == 0))
+            if (Run.CanFinish)
             {
                 FinishMission();
                 return;
@@ -172,6 +173,7 @@ namespace SaveEnergyEG
         {
             if (endShown) return;
             endShown = true;
+            GameAudio.SetTimePressure(0f);
             if (player != null) player.SetCanMove(false);
             foreach (var device in Devices) if (device != null) device.SetPromptVisible(false);
             GameAudio.PlayResult(Run.Won);

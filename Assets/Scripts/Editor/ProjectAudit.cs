@@ -279,13 +279,13 @@ namespace SaveEnergyEG.QA
             for (int variant = 0; variant < 3; variant++)
             {
                 var run = new Phase9MissionRules(Phase9MissionCatalog.Get(room, variant));
-                run.Tick(600f);
+                run.Tick(1f);
                 int[] order = room == 2 ? new[] { 2, 3, 4, 0, 1, 6, 7 } : room == 1 ? new[] { 1, 0, 3, 2 } : new[] { 3, 0, 1, 2 };
-                float at = 601f;
+                float at = 1f;
                 foreach (int device in order)
                     if ((run.Spec.OffMask & (1 << device)) != 0) run.Toggle(device, at++);
-                bool passed = !run.IsTimed && !run.Ended && run.CanFinish && run.TryFinish();
-                checks.AppendLine((passed ? "[PASS] " : "[FAIL] ") + run.Spec.Id + " can finish without a countdown");
+                bool passed = run.IsTimed && !run.Ended && run.CanFinish && run.TryFinish();
+                checks.AppendLine((passed ? "[PASS] " : "[FAIL] ") + run.Spec.Id + " can finish before time runs out");
                 missionFailure |= !passed;
             }
             report += checks.ToString();

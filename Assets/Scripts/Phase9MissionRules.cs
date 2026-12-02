@@ -42,19 +42,19 @@ namespace SaveEnergyEG
         private static readonly MissionSpec[,] Specs =
         {
             {
-                new MissionSpec("L1_Campaign", "Switch off idle devices", "Turn off TV, light, phone charger and AC", "Unplug the idle phone charger and turn off devices nobody is using.", 0, 0, 0, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120),
-                new MissionSpec("L1_Empty", "Empty room", "Switch all four devices OFF", "An empty room needs no lights, cooling, television or charging phone.", 0, 1, 0, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120),
-                new MissionSpec("L1_Evening", "Before bed", "Turn off all four devices before leaving", "Switch off the TV, light and AC, then unplug the phone charger.", 0, 2, 0, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:110)
+                new MissionSpec("L1_Campaign", "Switch off idle devices", "Turn off TV, light, phone charger and AC", "Unplug the idle phone charger and turn off devices nobody is using.", 0, 0, 30, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120),
+                new MissionSpec("L1_Empty", "Empty room", "Switch all four devices OFF", "An empty room needs no lights, cooling, television or charging phone.", 0, 1, 30, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120),
+                new MissionSpec("L1_Evening", "Before bed", "Turn off all four devices before leaving", "Switch off the TV, light and AC, then unplug the phone charger.", 0, 2, 30, 1|2|4|8, 0, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:110)
             },
             {
-                new MissionSpec("L2_Campaign", "Save power, protect food", "Four idle devices OFF · Fridge ON · Bonus under 110s", "Cooling food is essential; find the controls for the idle appliances.", 1, 0, 0, 1|2|4|8, 16, 0, MissionBonus.NeverEssentialOff, MissionBonus.FinishUnder, bonusBSeconds:110),
-                new MissionSpec("L2_Cooking", "After cooking", "Oven, kettle, microwave OFF · Fridge and light ON · Bonus under 95s", "Keep the work light on while cleaning.", 1, 1, 0, 1|2|8, 4|16, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:95),
-                new MissionSpec("L2_Closed", "Kitchen closed", "Four idle devices OFF · Fridge ON · Bonus under 100s", "A safe kitchen still needs refrigeration.", 1, 2, 0, 1|2|4|8, 16, 0, MissionBonus.NeverEssentialOff, MissionBonus.FinishUnder, bonusBSeconds:100)
+                new MissionSpec("L2_Campaign", "Save power, protect food", "Four idle devices OFF · Fridge ON · 45s limit", "Cooling food is essential; find the controls for the idle appliances.", 1, 0, 45, 1|2|4|8, 16, 0, MissionBonus.NeverEssentialOff, MissionBonus.FinishUnder, bonusBSeconds:110),
+                new MissionSpec("L2_Cooking", "After cooking", "Oven, kettle, microwave OFF · Fridge and light ON · 45s limit", "Keep the work light on while cleaning.", 1, 1, 45, 1|2|8, 4|16, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:95),
+                new MissionSpec("L2_Closed", "Kitchen closed", "Four idle devices OFF · Fridge ON · 45s limit", "A safe kitchen still needs refrigeration.", 1, 2, 45, 1|2|4|8, 16, 0, MissionBonus.NeverEssentialOff, MissionBonus.FinishUnder, bonusBSeconds:100)
             },
             {
-                new MissionSpec("L3_Campaign", "Safe bedtime", "Seven idle devices OFF · Aquarium pump ON · Bonus under 140s", "Use the TV remote, unplug the fan, and switch off the AC; leave the aquarium pump running for the fish.", 2, 0, 0, 1|2|4|8|16|64|128, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:140),
-                new MissionSpec("L3_Screens", "Reading time", "Main light, screens, fan and AC OFF · Bedside lamp and pump ON", "Keep the bedside lamp for reading and the aquarium pump for the fish.", 2, 1, 0, 1|4|8|16|64|128, 2|32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:130),
-                new MissionSpec("L3_Quiet", "Empty bedroom", "Seven idle devices OFF · Aquarium pump ON · Bonus under 120s", "An empty room needs no cooling, fan, lights, or screens, but living things still need care.", 2, 2, 0, 1|2|4|8|16|64|128, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120)
+                new MissionSpec("L3_Campaign", "Safe bedtime", "Seven idle devices OFF · Aquarium pump ON · 60s limit", "Use the TV remote, unplug the fan, and switch off the AC; leave the aquarium pump running for the fish.", 2, 0, 60, 1|2|4|8|16|64|128, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:140),
+                new MissionSpec("L3_Screens", "Reading time", "Main light, screens, fan and AC OFF · Bedside lamp and pump ON", "Keep the bedside lamp for reading and the aquarium pump for the fish.", 2, 1, 60, 1|4|8|16|64|128, 2|32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:130),
+                new MissionSpec("L3_Quiet", "Empty bedroom", "Seven idle devices OFF · Aquarium pump ON · 60s limit", "An empty room needs no cooling, fan, lights, or screens, but living things still need care.", 2, 2, 60, 1|2|4|8|16|64|128, 32, 0, MissionBonus.NoMistakes, MissionBonus.FinishUnder, bonusBSeconds:120)
             }
         };
 
@@ -84,7 +84,7 @@ namespace SaveEnergyEG
         public int TargetMaxLoad { get { int value = InitialLoad; for (int i = 0; i < units.Length; i++) if ((Spec.OffMask & (1 << i)) != 0) value -= units[i]; return value; } }
         public int CurrentLoad { get { int value = 0; for (int i = 0; i < on.Length; i++) if (on[i]) value += units[i]; return value; } }
         public int ActiveBasePoints { get { int count = 0; for (int i = 0; i < on.Length; i++) if ((Spec.OffMask & (1 << i)) != 0 && !on[i]) count++; return count * 50; } }
-        public int ParSeconds => Spec.BonusBSeconds > 0 ? Spec.BonusBSeconds : 120;
+        public int ParSeconds => Spec.Seconds > 0 ? Spec.Seconds : 120;
         public int TimeBonus => !Won ? 0 : Math.Max(0, (int)Math.Round(200.0 * Math.Max(0.0, 1.0 - Elapsed / (ParSeconds * 2.0))));
         public int Score => Math.Max(0, ActiveBasePoints + comboAward + (Won ? (BonusAComplete ? 30 : 0) + TimeBonus : 0) - penalty - mistakes * 10);
         public int CompletedCount { get { int count = 0; for (int i = 0; i < on.Length; i++) if ((Spec.OffMask & (1 << i)) != 0 && !on[i]) count++; return count; } }
@@ -189,7 +189,7 @@ namespace SaveEnergyEG
                 case MissionBonus.NoMistakes: return mistakes == 0;
                 case MissionBonus.OptionalOff: return device >= 0 && !on[device];
                 case MissionBonus.NeverEssentialOff: return !essentialEverOff;
-                case MissionBonus.FinishUnder: return seconds > 0 && Elapsed <= seconds;
+                case MissionBonus.FinishUnder: return seconds > 0 && Elapsed <= Math.Min(seconds, IsTimed ? Spec.Seconds * .65f : seconds);
                 default: return false;
             }
         }

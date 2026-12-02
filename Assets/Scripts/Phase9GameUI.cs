@@ -135,9 +135,10 @@ namespace SaveEnergyEG
         private void RefreshTimer()
         {
             if (timer == null || mission.Run == null) return;
-            int seconds = Mathf.FloorToInt(mission.Run.IsTimed ? mission.Run.Remaining : mission.Run.Elapsed);
+            int seconds = Mathf.CeilToInt(mission.Run.IsTimed ? mission.Run.Remaining : mission.Run.Elapsed);
             string value = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
             if (timer.text != value) timer.text = value;
+            timer.color = mission.Run.IsTimed && seconds <= 10 ? Danger : Cream;
         }
 
         private void LateUpdate()
