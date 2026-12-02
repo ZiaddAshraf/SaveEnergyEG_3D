@@ -12,6 +12,11 @@ namespace SaveEnergyEG.Editor
 {
     public static class LivingRoomSceneBuilder
     {
+        public static void BuildRelease()
+        {
+            Build();
+            CommandLineBuild.BuildWindows();
+        }
         private static readonly Color Navy = C("102F3B");
         private static readonly Color Green = C("147D54");
         private static readonly Color Muted = C("526D72");
@@ -149,6 +154,12 @@ namespace SaveEnergyEG.Editor
             var floorRoot = new GameObject("Floor");
             floorRoot.transform.SetParent(world.transform, false);
             F.CreateFloor(floorRoot.transform, "RoomFloor", new Vector3(0f, 0f, -0.55f), 17.2f, 10.5f, floorMat);
+            var oakFloor = F.GetMaterial("LoungeOakFloor", C("B69270"), 0f, .3f);
+            var paleFloor = F.GetMaterial("LoungePaleFloor", C("C2A17F"), 0f, .3f);
+            for (int row = 0; row < 17; row++)
+                for (int col = 0; col < 5; col++)
+                    F.Box(floorRoot.transform, "OakBoard", new Vector3(-6.8f + col * 3.4f, .004f, -5.2f + row * .58f),
+                        new Vector3(3.37f, .008f, .565f), (row + col) % 3 == 0 ? paleFloor : oakFloor);
 
             // 2. Cutaway 3D Diorama Walls
             var wallMat = F.GetMaterial("LivingWall", C("E8E2D5"), 0f, 0.15f);
@@ -176,12 +187,18 @@ namespace SaveEnergyEG.Editor
             var furnRoot = new GameObject("Furniture");
             furnRoot.transform.SetParent(world.transform, false);
 
-            F.CreateRug(furnRoot.transform, "Rug", new Vector3(0f, 0f, -0.7f), 4.2f, 2.8f, C("275A63"), C("D9C5A0"));
+            F.CreateRug(furnRoot.transform, "Rug", new Vector3(0f, 0f, -0.7f), 5.8f, 3.8f, C("617E78"), C("DED5BF"));
             F.CreateSofa(furnRoot.transform, "Sofa", new Vector3(0f, 0f, -1.6f));
             F.CreateCoffeeTable(furnRoot.transform, "CoffeeTable", new Vector3(0f, 0f, 0.2f));
             F.CreatePlant(furnRoot.transform, "PlantLeft", new Vector3(-2.3f, 0f, -0.35f), 1.0f);
             F.CreatePlant(furnRoot.transform, "PlantCorner", new Vector3(6.8f, 0f, -4.1f), 1.05f);
             F.CreateCabinetStand(furnRoot.transform, "TVStand", new Vector3(0f, 0f, 3.05f), new Vector3(1.75f, 0.56f, 0.65f), C("5C3E2A"), C("8A5D3B"));
+            BuildLoungeDetails(furnRoot.transform);
+            foreach (var item in new[] { "WallArtFrame", "WallArtCanvas", "ArtSun", "ArtHorizon", "ArtHill" })
+            {
+                var oldArt = wallsRoot.transform.Find(item);
+                if (oldArt != null) UnityEngine.Object.DestroyImmediate(oldArt.gameObject);
+            }
 
             // 4. 3D Appliances
             var appRoot = new GameObject("Appliances");
@@ -189,7 +206,7 @@ namespace SaveEnergyEG.Editor
 
             var appliances = new EnergyAppliance[4];
             appliances[0] = CreateTVAppliance(appRoot.transform, new Vector3(0f, 0.56f, 3.05f));
-            appliances[1] = CreateLampAppliance(appRoot.transform, new Vector3(2.3f, 2.55f, 0.7f));
+            appliances[1] = CreateLampAppliance(appRoot.transform, new Vector3(2.3f, 2.3f, 3.72f));
             appliances[2] = CreateFanAppliance(appRoot.transform, new Vector3(5.7f, 0f, -2.1f));
             appliances[3] = CreateACAppliance(appRoot.transform, new Vector3(5.2f, 2.0f, 3.68f));
 
@@ -205,6 +222,49 @@ namespace SaveEnergyEG.Editor
             var playerController = F.Create3DPlayer(world.transform, new Vector3(-2.0f, 0f, -1.8f));
             serializedLevel.FindProperty("player").objectReferenceValue = playerController;
             serializedLevel.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildLoungeDetails(Transform parent)
+        {
+            var oak = F.GetMaterial("LoungeOak", C("926E51"), .04f, .35f);
+            var cream = F.GetMaterial("LoungeCream", C("EEE7D8"), 0f, .25f);
+            var sage = F.GetMaterial("LoungeSage", C("78978A"), 0f, .25f);
+            var dark = F.GetMaterial("LoungeCharcoal", C("344C50"), .1f, .3f);
+            // A continuous media wall gives the television a natural focal point.
+            F.Box(parent, "MediaBackdrop", new Vector3(0f, 1.35f, 3.76f), new Vector3(3.5f, 2.5f, .06f), sage);
+            for (int i = 0; i < 11; i++)
+                F.Box(parent, "MediaSlat", new Vector3(-1.5f + i * .3f, 1.35f, 3.71f), new Vector3(.045f, 2.45f, .025f), oak);
+            foreach (float x in new[] { -1.65f, 1.65f })
+                F.CreateCabinetStand(parent, "MediaSideCabinet", new Vector3(x, 0f, 3.05f), new Vector3(1.4f, .56f, .65f), C("926E51"), C("B99A79"));
+
+            // Window, curtains, and a reading corner on the left.
+            F.Box(parent, "WindowFrame", new Vector3(-5.3f, 1.65f, 3.73f), new Vector3(2.55f, 1.65f, .13f), cream);
+            F.Box(parent, "WindowGlass", new Vector3(-5.3f, 1.65f, 3.65f), new Vector3(2.3f, 1.4f, .03f),
+                F.GetMaterial("LoungeWindow", C("A3C7CA"), .1f, .65f));
+            F.Box(parent, "WindowMullion", new Vector3(-5.3f, 1.65f, 3.62f), new Vector3(.05f, 1.43f, .035f), cream);
+            foreach (float x in new[] { -6.65f, -3.95f })
+                F.Box(parent, "Curtain", new Vector3(x, 1.5f, 3.58f), new Vector3(.4f, 2.05f, .12f), sage);
+            F.Box(parent, "WindowSill", new Vector3(-5.3f, .8f, 3.5f), new Vector3(2.8f, .09f, .45f), oak);
+            var chair = F.CreateSofa(parent, "ReadingSeat", new Vector3(-5.5f, 0f, .5f));
+            chair.transform.localScale = new Vector3(.56f, 1f, .85f);
+            chair.transform.rotation = Quaternion.Euler(0f, 55f, 0f);
+            F.CreateCabinetStand(parent, "ReadingTable", new Vector3(-4f, 0f, .8f), new Vector3(.65f, .55f, .65f), C("926E51"), C("B99A79"));
+            F.CreatePlant(parent, "WindowPlant", new Vector3(-7.1f, 0f, 2.55f), .95f);
+
+            // Books and a low storage unit make the far corner feel occupied.
+            F.CreateCabinetStand(parent, "Bookcase", new Vector3(-7.05f, 0f, -2.6f), new Vector3(1.1f, 1.5f, .55f), C("926E51"), C("B99A79"));
+            foreach (float y in new[] { .5f, 1f, 1.45f })
+            {
+                F.Box(parent, "Shelf", new Vector3(-7.05f, y, -2.91f), new Vector3(1.08f, .06f, .08f), cream);
+                for (int i = 0; i < 4; i++)
+                    F.Box(parent, "Book", new Vector3(-7.4f + i * .22f, y - .18f, -2.93f),
+                        new Vector3(.15f, .28f, .05f), i % 2 == 0 ? sage : cream);
+            }
+            F.CreateCabinetStand(parent, "EntryConsole", new Vector3(3.5f, 0f, -3.85f), new Vector3(1.8f, .65f, .55f), C("926E51"), C("B99A79"));
+            F.Box(parent, "EntryTray", new Vector3(3.5f, .68f, -3.85f), new Vector3(.5f, .04f, .3f), dark);
+            // Television power lead stays plugged in when its own button is off.
+            F.Box(parent, "TVSocket", new Vector3(.7f, .72f, 3.77f), new Vector3(.23f, .27f, .055f), cream);
+            var lead = F.Box(parent, "TVPowerLead", new Vector3(.7f, .65f, 3.45f), new Vector3(.025f, .025f, .65f), dark);
         }
 
         private static EnergyAppliance CreateTVAppliance(Transform parent, Vector3 pos)
@@ -298,7 +358,7 @@ namespace SaveEnergyEG.Editor
         {
             var go = new GameObject("CeilingLight");
             go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(pos.x, 1.2f, 3.68f);
+            go.transform.position = new Vector3(2.9f, 1.2f, 3.77f);
 
             var trig = go.AddComponent<SphereCollider>();
             trig.center = new Vector3(0f, -0.5f, -0.2f);
@@ -307,7 +367,7 @@ namespace SaveEnergyEG.Editor
 
             var cordMat = F.GetMaterial("MetalDark", C("1B2A30"), 0.6f, 0.5f);
             var shadeMat = F.GetMaterial("LampShade", C("F6F3E9"), 0.05f, 0.45f);
-            var bulbOnMat = F.GetMaterial("BulbOn", C("FFF3B0"), 0f, 0.9f, C("FFE066") * 2.5f);
+            var bulbOnMat = F.GetMaterial("LoungeLightOn", C("FFE5BD"), 0f, .5f, C("FFDDA5") * .65f);
             var bulbOffMat = F.GetMaterial("BulbOff", C("5B676D"), 0f, 0.3f);
 
             CreateWallPlate(go.transform, "LightSwitchPlate");
@@ -338,10 +398,9 @@ namespace SaveEnergyEG.Editor
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            F.Cyl(root.transform, "Cord", new Vector3(0f, 0.35f, 0f), new Vector3(0.05f, 0.35f, 0.05f), cord);
-            F.Cyl(root.transform, "Shade", new Vector3(0f, 0f, 0f), new Vector3(0.75f, 0.16f, 0.75f), shade);
-            F.Sphere(root.transform, "Bulb", new Vector3(0f, -0.14f, 0f), new Vector3(0.28f, 0.28f, 0.28f), bulb);
-            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, -0.45f, 0f), C("FFF0B3"), 4.2f, 9.5f);
+            F.Box(root.transform, "WallMount", Vector3.zero, new Vector3(.7f, .35f, .14f), shade);
+            F.Box(root.transform, "Diffuser", new Vector3(0f, -.02f, -.09f), new Vector3(.58f, .23f, .055f), bulb);
+            if (isOn) F.AddPointLight(root.transform, new Vector3(0f, -.15f, -.35f), C("FFF0B3"), 1.5f, 6f);
             return root;
         }
 
@@ -438,7 +497,7 @@ namespace SaveEnergyEG.Editor
         {
             var go = new GameObject("AirConditioner");
             go.transform.SetParent(parent, false);
-            go.transform.position = new Vector3(pos.x, 1.2f, pos.z);
+            go.transform.position = new Vector3(pos.x, 1.2f, 3.77f);
 
             var trig = go.AddComponent<SphereCollider>();
             trig.center = new Vector3(0f, -0.5f, -0.2f);
