@@ -103,8 +103,7 @@ namespace SaveEnergyEG
                 summary.anchoredPosition = new Vector2(-370, -65);
                 summary.sizeDelta = new Vector2(690, 36);
                 var label = summary.GetComponent<TMP_Text>();
-                label.text = Phase9Progress.TrophyClaimed ? "TROPHY COLLECTED  ·  CAMPAIGN COMPLETE"
-                    : "YOUR PROGRESS  ·  " + cleared + " OF 3 ROOMS COMPLETE";
+                label.text = "YOUR PROGRESS  ·  " + cleared + " OF 3 ROOMS COMPLETE";
                 label.fontSize = 18;
                 label.color = sage;
             }

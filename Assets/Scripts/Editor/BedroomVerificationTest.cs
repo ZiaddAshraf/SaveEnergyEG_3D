@@ -66,9 +66,11 @@ namespace SaveEnergyEG.Editor
                 tv.transform.Find("OnVisual").position.z >= bed.transform.position.z ||
                 Vector3.Dot(tv.transform.forward, Vector3.forward) >= -.5f)
                 return Fail(report, "The television is not positioned in front of the bed and facing it.");
+            if (GameObject.Find("TelevisionCord") != null || GameObject.Find("TelevisionCordSocket") != null)
+                return Fail(report, "The bedroom television must not have a visible cord or socket.");
             if (GameObject.Find("Bedroom Exit") != null)
                 return Fail(report, "The third room must have no exit door.");
-            report.AppendLine("[PASS] Television faces the bed; remote control is on the bench; no exit door.");
+            report.AppendLine("[PASS] Television faces the bed with no visible plug; remote is on the bench; no exit door.");
             var fan = GameObject.Find("BedroomFan");
             var fanBody = fan?.transform.Find("OnVisual");
             var fanPlug = fan?.transform.Find("WallSocket");

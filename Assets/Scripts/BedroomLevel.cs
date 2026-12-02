@@ -231,7 +231,7 @@ namespace SaveEnergyEG
 
                 if (victorySummary != null)
                 {
-                    victorySummary.text = $"🏆 مبروك! لقد فزت بجميع مراحل توفير الطاقة! 🏆\n" +
+                    victorySummary.text = $"مبروك! لقد فزت بجميع مراحل توفير الطاقة!\n" +
                                           $"★ YOU WON! ALL ROOMS ARE ENERGY EFFICIENT! ★\n\n" +
                                           $"{rank}  •  {stars}/3 STARS\n" +
                                           $"Final Score: {Score} / {maxScore}  •  Time Left: {Mathf.CeilToInt(finishedTime)}s\n" +

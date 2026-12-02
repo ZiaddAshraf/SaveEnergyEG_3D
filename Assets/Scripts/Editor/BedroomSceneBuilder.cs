@@ -305,8 +305,6 @@ namespace SaveEnergyEG.Editor
                 new Vector3(-2.85f, .7f, 3.12f), false);
             AddFixedCord(parent, "ComputerCord", new Vector3(4.7f, .83f, 2.48f),
                 new Vector3(4.7f, .72f, 3.12f), false);
-            AddFixedCord(parent, "TelevisionCord", new Vector3(-4.6f, .58f, -3.08f),
-                new Vector3(-4.6f, .47f, -4.79f), false);
         }
 
         private static void AddFixedCord(Transform parent, string name, Vector3 from, Vector3 socket, bool onEastWall)
@@ -750,7 +748,7 @@ namespace SaveEnergyEG.Editor
 
             var summary = T(card, "Summary",
                 victory
-                    ? "🏆 مبروك! لقد فزت بجميع مراحل توفير الطاقة! 🏆\n★ YOU WON! ALL ROOMS ARE ENERGY EFFICIENT! ★\n\n✓ Living Room Cleared   ✓ Kitchen Cleared   ✓ Bedroom Cleared\nOutstanding work! You have mastered household energy saving!"
+                    ? "مبروك! لقد فزت بجميع مراحل توفير الطاقة!\n★ YOU WON! ALL ROOMS ARE ENERGY EFFICIENT! ★\n\n✓ Living Room Cleared   ✓ Kitchen Cleared   ✓ Bedroom Cleared\nOutstanding work! You have mastered household energy saving!"
                     : "Time ran out before all bedroom devices were shut down.\nMake sure to unplug chargers and turn off electronics!",
                 0, 48, 560, 130, 16, Muted, false, TextAlignmentOptions.Center);
 
