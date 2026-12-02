@@ -69,6 +69,15 @@ namespace SaveEnergyEG.Editor
             if (GameObject.Find("Bedroom Exit") != null)
                 return Fail(report, "The third room must have no exit door.");
             report.AppendLine("[PASS] Television faces the bed; remote control is on the bench; no exit door.");
+            var fan = GameObject.Find("BedroomFan");
+            var fanBody = fan?.transform.Find("OnVisual");
+            var fanPlug = fan?.transform.Find("WallSocket");
+            if (fanBody == null || fanPlug == null || GameObject.Find("BedroomFanObstacle") == null ||
+                Vector3.Distance(fanBody.position, bed.transform.position) > 3.5f ||
+                Vector3.Dot(-fanBody.forward, (bed.transform.position - fanBody.position).normalized) < .8f ||
+                Vector3.Distance(fanBody.position, fanPlug.position) > 2.7f)
+                return Fail(report, "The fan must stand beside the bed, blow toward it, and reach a nearby wall plug.");
+            report.AppendLine("[PASS] Fan placement, airflow direction, collision, and nearby wall plug.");
 
             for (int variant = 0; variant < 3; variant++)
             {

@@ -199,14 +199,14 @@ namespace SaveEnergyEG.Editor
             appliances[3] = CreateBedroomTV(appRoot.transform, new Vector3(-4.6f, .55f, -2.75f));
             appliances[4] = CreatePhoneCharger(appRoot.transform, new Vector3(-6.35f, .65f, 2.3f));
             appliances[5] = CreateAquariumPump(appRoot.transform, new Vector3(6.8f, .8f, 2.25f));
-            appliances[6] = CreateBedroomFan(appRoot.transform, new Vector3(6.35f, 0f, -2.65f));
+            appliances[6] = CreateBedroomFan(appRoot.transform, new Vector3(-1.85f, 0f, .95f));
             appliances[7] = CreateBedroomAC(appRoot.transform, new Vector3(7.88f, 2.25f, -.2f));
 
             ApplianceControlPlacement.WallSwitch(appliances[0], new Vector3(7.98f, 1.15f, -3.65f), 90f);
             ApplianceControlPlacement.WallPlug(appliances[4], new Vector3(-7.98f, .8f, 2.3f), -90f, true);
             ApplianceControlPlacement.WallPlug(appliances[5], new Vector3(7.98f, .85f, 2.25f), 90f, true);
             ApplianceControlPlacement.RemoteControl(appliances[3], new Vector3(-4.6f, .77f, -.25f));
-            ApplianceControlPlacement.WallPlug(appliances[6], new Vector3(7.98f, .68f, -2.65f), 90f, true);
+            ApplianceControlPlacement.WallPlug(appliances[6], new Vector3(-1.85f, .68f, 3.12f), 0f, true);
             ApplianceControlPlacement.WallSwitch(appliances[7], new Vector3(7.98f, 1.18f, -1.25f), 90f);
 
             var serializedLevel = new SerializedObject(level);
@@ -533,6 +533,14 @@ namespace SaveEnergyEG.Editor
             var go = new GameObject("BedroomFan");
             go.transform.SetParent(parent, false);
             go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, 105f, 0f); // Aim airflow at the bed.
+            var obstacle = new GameObject("BedroomFanObstacle");
+            obstacle.transform.SetParent(parent, false);
+            obstacle.transform.position = pos;
+            var obstacleCollider = obstacle.AddComponent<CapsuleCollider>();
+            obstacleCollider.center = new Vector3(0f, .56f, 0f);
+            obstacleCollider.radius = .32f;
+            obstacleCollider.height = 1.12f;
             var trigger = go.AddComponent<SphereCollider>();
             trigger.radius = 1.8f;
             trigger.isTrigger = true;
@@ -555,9 +563,11 @@ namespace SaveEnergyEG.Editor
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
-            F.Cyl(root.transform, "WeightedBase", new Vector3(0f, .06f, 0f), new Vector3(.5f, .06f, .5f), body);
+            F.Cyl(root.transform, "WeightedBase", new Vector3(0f, .06f, 0f), new Vector3(.54f, .06f, .54f), body);
+            F.Cyl(root.transform, "BaseInset", new Vector3(0f, .125f, 0f), new Vector3(.32f, .015f, .32f), metal);
             F.Cyl(root.transform, "AdjustablePole", new Vector3(0f, .57f, 0f), new Vector3(.055f, .51f, .055f), metal);
-            F.Box(root.transform, "Motor", new Vector3(0f, 1.1f, .1f), new Vector3(.26f, .25f, .28f), metal);
+            F.Box(root.transform, "Motor", new Vector3(0f, 1.1f, .13f), new Vector3(.34f, .32f, .42f), metal);
+            F.Box(root.transform, "MotorSide", new Vector3(0f, 1.1f, .35f), new Vector3(.21f, .22f, .12f), body);
             var rotorRoot = new GameObject("Rotor").transform;
             rotorRoot.SetParent(root.transform, false);
             rotorRoot.localPosition = new Vector3(0f, 1.1f, -.1f);
@@ -570,12 +580,20 @@ namespace SaveEnergyEG.Editor
             }
             F.Cyl(rotorRoot, "Hub", Vector3.zero, new Vector3(.13f, .035f, .13f), metal)
                 .transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 16; i++)
             {
-                float angle = i * Mathf.PI * 2f / 12f;
-                var guard = F.Box(root.transform, "SafetyGuard", new Vector3(Mathf.Sin(angle) * .43f,
-                    1.1f + Mathf.Cos(angle) * .43f, -.24f), new Vector3(.18f, .022f, .022f), body);
-                guard.transform.localRotation = Quaternion.Euler(0f, 0f, -angle * Mathf.Rad2Deg);
+                float angle = i * Mathf.PI * 2f / 16f;
+                float x = Mathf.Sin(angle) * .43f;
+                float y = 1.1f + Mathf.Cos(angle) * .43f;
+                foreach (float depth in new[] { -.32f, .04f })
+                {
+                    var guard = F.Box(root.transform, "SafetyCageRim", new Vector3(x, y, depth),
+                        new Vector3(.18f, .028f, .028f), body);
+                    guard.transform.localRotation = Quaternion.Euler(0f, 0f, -angle * Mathf.Rad2Deg);
+                }
+                if (i % 4 == 0)
+                    F.Box(root.transform, "CageBrace", new Vector3(x, y, -.14f),
+                        new Vector3(.035f, .035f, .38f), body);
             }
             if (isOn) F.AddPointLight(root.transform, new Vector3(0f, 1.1f, -.3f), C("9CE7E3"), .65f, 2f);
             rotor = rotorRoot;
