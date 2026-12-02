@@ -210,101 +210,127 @@ namespace SaveEnergyEG
 
         private void BuildLevelSelection()
         {
-            Color ink = ColorOf("0A1D22"), surface = ColorOf("14343A"), surfaceAlt = ColorOf("1B434B");
-            Color cream = ColorOf("F6F3E9"), sage = ColorOf("8ED4AE"), lime = ColorOf("B9E472");
-            Color muted = ColorOf("B8CBC5"), amber = ColorOf("F6C779"), coral = ColorOf("FF8A7A");
-
+            Color ink = ColorOf("0D1018"), surface = ColorOf("17242C"), cream = ColorOf("F4F0E6");
+            Color gold = ColorOf("D6AE62"), muted = ColorOf("A9B8B8"), mint = ColorOf("9AD0B1");
             Hide(canvas.transform.Find("Background/LeftAccent"));
             Hide(canvas.transform.Find("Background/AmbientGlowLeft"));
+            Hide(canvas.transform.Find("Background/AmbientGlow"));
             Hide(content.Find("Edition"));
             Hide(content.Find("Footer"));
             Hide(content.Find("FooterRight"));
-
             Tint(canvas.transform.Find("Background"), ink);
-            Tint(canvas.transform.Find("Background/AmbientGlow"), new Color(0.08f, 0.24f, 0.27f, 0.35f));
-            Tint(content.Find("BrandBadge"), sage);
+            Tint(content.Find("BrandBadge"), gold);
             Tint(content.Find("BrandBadge/BrandMark"), ink);
             Tint(content.Find("Brand"), cream);
-            Tint(content.Find("HeaderLine"), ColorOf("295860"));
+            Tint(content.Find("HeaderLine"), ColorOf("383F40"));
+            Place(content.Find("HeaderLine"), new Vector2(0, 304), new Vector2(1440, 2));
 
             var audioToggle = content.Find("AudioToggle")?.GetComponent<UnityEngine.UI.Button>();
-            if (audioToggle != null) StyleButton(audioToggle, surfaceAlt, ColorOf("23545E"), ColorOf("15343A"), sage);
-            else Tint(content.Find("AudioToggle/Label"), sage);
+            if (audioToggle != null) StyleButton(audioToggle, ColorOf("22282F"), ColorOf("343C44"), ColorOf("151B21"), gold);
 
-            Tint(content.Find("Title"), cream);
-            SetText(content.Find("Subtitle"), "Pick a room to play now. Switch off wasted devices and keep essentials running.");
-            Tint(content.Find("Subtitle"), muted);
+            int cleared = 0, totalStars = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                if (Phase9Progress.IsCleared(i, 0)) cleared++;
+                totalStars += Phase9Progress.BestStars(i, 0);
+            }
 
-            int cleared = 0;
-            for (int i = 0; i < 3; i++) if (Phase9Progress.IsCleared(i, 0)) cleared++;
-            SetText(content.Find("Kicker"), cleared + " OF 3 ROOMS COMPLETE  ·  CHOOSE ANY ROOM");
-            Tint(content.Find("Kicker"), sage);
+            SetText(content.Find("Kicker"), "THE ENERGY CHALLENGE  /  03 SPACES");
+            FormatText(content.Find("Kicker"), new Vector2(-456, 215), new Vector2(610, 36), 17, gold, TextAlignmentOptions.Left);
+            SetText(content.Find("Title"), "Choose your\nnext room.");
+            FormatText(content.Find("Title"), new Vector2(-432, 93), new Vector2(680, 150), 66, cream, TextAlignmentOptions.Left);
+            SetText(content.Find("Subtitle"), "Explore the home. Find what wastes power.\nKeep the essentials running.");
+            FormatText(content.Find("Subtitle"), new Vector2(-466, -44), new Vector2(590, 86), 24, muted, TextAlignmentOptions.Left);
 
-            Color[] difficultyColors = { sage, amber, coral };
+            var editorialRule = Panel(content, "SelectionRule", new Vector2(470, 2), new Vector2(-513, -124), ColorOf("4B4A3C"));
+            editorialRule.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
+            Label(content, "ProgressCaption", "YOUR PROGRESS", new Vector2(-615, -178), new Vector2(260, 28), 17, gold, true).alignment = TextAlignmentOptions.Left;
+            Label(content, "ProgressValue", cleared + " / 03", new Vector2(-590, -235), new Vector2(310, 72), 55, cream, true).alignment = TextAlignmentOptions.Left;
+            Label(content, "ProgressDetail", totalStars + " / 15 STARS COLLECTED", new Vector2(-565, -284), new Vector2(365, 36), 17, mint, true).alignment = TextAlignmentOptions.Left;
+
+            var row = content.Find("LevelCards") as RectTransform;
+            if (row == null) return;
+            var layout = row.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            if (layout != null) layout.enabled = false;
+            Place(row, new Vector2(290, -18), new Vector2(810, 610));
+            Color[] difficultyColors = { mint, gold, ColorOf("F18C80") };
+            string[] tags = { "START HERE", "A STEP FURTHER", "FINAL CHALLENGE" };
             for (int room = 0; room < 3; room++)
             {
-                var card = content.Find("LevelCards/Level" + (room + 1) + "Card");
+                var card = row.Find("Level" + (room + 1) + "Card") as RectTransform;
                 if (card == null) continue;
                 bool roomCleared = Phase9Progress.IsCleared(room, 0);
+                Place(card, new Vector2(0, 202 - room * 202), new Vector2(790, 184));
                 Tint(card, surface);
-
-                if (card.Find("TopAccent") == null)
-                {
-                    var cardRect = card as RectTransform;
-                    float cardHeight = cardRect != null ? cardRect.sizeDelta.y : 420f;
-                    Panel(card, "TopAccent", new Vector2(360, 4), new Vector2(0, cardHeight * 0.5f - 2f), roomCleared ? lime : sage);
-                }
-
-                Tint(card.Find("Number"), sage);
-                Tint(card.Find("Difficulty"), difficultyColors[room]);
+                var border = card.gameObject.AddComponent<UnityEngine.UI.Outline>();
+                border.effectColor = room == 0 ? ColorOf("665637") : ColorOf("324149");
+                border.effectDistance = new Vector2(1, -1);
+                var rail = Panel(card, "AccentRail", new Vector2(4, 148), new Vector2(-389, 0), room == 0 ? gold : ColorOf("547069"));
+                rail.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
 
                 var art = card.Find("RoomArt") as RectTransform;
-                if (art != null) { art.anchoredPosition = new Vector2(0, 56); art.sizeDelta = new Vector2(405, 156); }
-
-                var roomTitle = card.Find("Room") as RectTransform;
-                if (roomTitle != null) { roomTitle.anchoredPosition = new Vector2(0, -56); Tint(roomTitle, cream); }
-
-                var badge = card.Find("ProgressBadge") as RectTransform;
-                if (badge != null)
+                Place(art, new Vector2(-270, 0), new Vector2(220, 140));
+                if (art != null)
                 {
-                    badge.anchoredPosition = new Vector2(0, -94);
-                    var badgeText = badge.GetComponent<TMP_Text>();
-                    if (badgeText != null)
+                    art.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+                    for (int i = 0; i < art.childCount; i++)
                     {
-                        if (Phase9Progress.HasModernScore(room, 0))
-                        {
-                            badgeText.text = Phase9Progress.BestStars(room, 0) + "/5 STARS  ·  BEST " + Phase9Progress.BestScore(room, 0);
-                            badgeText.color = lime;
-                        }
-                        else if (roomCleared)
-                        {
-                            badgeText.text = "CLEARED  ·  PREVIOUS BEST " + Phase9Progress.BestStars(room, 0) + "/5 STARS";
-                            badgeText.color = lime;
-                        }
-                        else
-                        {
-                            badgeText.text = "READY TO PLAY";
-                            badgeText.color = muted;
-                        }
+                        var child = art.GetChild(i);
+                        if (child.name.StartsWith("FloorSeam")) Hide(child);
+                        else child.localScale = Vector3.one * .65f;
                     }
                 }
 
-                var play = card.Find("PlayLevel" + (room + 1)) as RectTransform;
-                if (play != null)
+                SetText(card.Find("Number"), "0" + (room + 1) + "  /  " + tags[room]);
+                FormatText(card.Find("Number"), new Vector2(55, 58), new Vector2(300, 30), 16, gold, TextAlignmentOptions.Left);
+                SetText(card.Find("Difficulty"), room == 0 ? "EASY" : room == 1 ? "MEDIUM" : "HARD");
+                FormatText(card.Find("Difficulty"), new Vector2(321, 60), new Vector2(115, 28), 16, difficultyColors[room], TextAlignmentOptions.Right);
+                FormatText(card.Find("Room"), new Vector2(75, 9), new Vector2(345, 60), 39, cream, TextAlignmentOptions.Left);
+
+                var badge = card.Find("ProgressBadge") as RectTransform;
+                Place(badge, new Vector2(82, -46), new Vector2(350, 30));
+                if (badge != null && badge.TryGetComponent<TMP_Text>(out var badgeText))
                 {
-                    play.anchoredPosition = new Vector2(0, -152);
-                    play.sizeDelta = new Vector2(385, 48);
-                    SetText(play.Find("Label"), "PLAY ROOM  →");
-                    var playBtn = play.GetComponent<UnityEngine.UI.Button>();
-                    if (playBtn != null) StyleButton(playBtn, lime, ColorOf("CAEE8B"), ColorOf("9FD055"), ink);
+                    badgeText.alignment = TextAlignmentOptions.Left;
+                    badgeText.fontSize = 17;
+                    badgeText.text = roomCleared
+                        ? Phase9Progress.BestStars(room, 0) + "/5 STARS  ·  BEST " + Phase9Progress.BestScore(room, 0)
+                        : "READY TO PLAY";
+                    badgeText.color = roomCleared ? mint : muted;
                 }
+
+                var play = card.Find("PlayLevel" + (room + 1)) as RectTransform;
+                Place(play, new Vector2(302, -44), new Vector2(166, 48));
+                SetText(play?.Find("Label"), "PLAY  →");
+                if (play != null && play.TryGetComponent<UnityEngine.UI.Button>(out var playButton))
+                    StyleButton(playButton, room == 0 ? gold : ColorOf("2A4249"), room == 0 ? ColorOf("F0C978") : ColorOf("3B5C64"), ColorOf("1B3037"), room == 0 ? ink : cream);
             }
 
             var back = content.Find("BackToMainMenu")?.GetComponent<UnityEngine.UI.Button>();
-            if (back != null) StyleButton(back, surfaceAlt, ColorOf("23545E"), ColorOf("15343A"), cream);
+            if (back != null)
+            {
+                Place(back.transform, new Vector2(-562, -363), new Vector2(320, 52));
+                SetText(back.transform.Find("Label"), "←  BACK TO MENU");
+                StyleButton(back, ColorOf("22282F"), ColorOf("343C44"), ColorOf("151B21"), cream);
+            }
+            var settings = Button(content, "Settings", "SETTINGS", new Vector2(583, -363), new Vector2(170, 52), () => Phase9SettingsUI.Open(canvas));
+            StyleButton(settings, ColorOf("22282F"), ColorOf("343C44"), ColorOf("151B21"), cream);
+        }
 
-            var settings = Button(content, "Settings", "SETTINGS", new Vector2(580, -337), new Vector2(160, 48), () => Phase9SettingsUI.Open(canvas));
-            StyleButton(settings, surfaceAlt, ColorOf("23545E"), ColorOf("15343A"), cream);
+        private static void Place(Transform target, Vector2 position, Vector2 size)
+        {
+            if (target is RectTransform rect) { rect.anchoredPosition = position; rect.sizeDelta = size; }
+        }
+
+        private static void FormatText(Transform target, Vector2 position, Vector2 size, int fontSize, Color color, TextAlignmentOptions alignment)
+        {
+            Place(target, position, size);
+            if (target != null && target.TryGetComponent<TMP_Text>(out var text))
+            {
+                text.fontSize = fontSize;
+                text.color = color;
+                text.alignment = alignment;
+            }
         }
 
         private static void StyleButton(UnityEngine.UI.Button button, Color normal, Color hover, Color pressed, Color labelColor)
