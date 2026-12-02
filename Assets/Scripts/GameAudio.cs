@@ -60,7 +60,7 @@ namespace SaveEnergyEG
             switchOn = Tone("Power on", 0.13f, t => Math.Sin(2 * Math.PI * (570 - 180 * t) * t));
             step = Tone("Soft step", 0.035f, t => 0.35f * Math.Sin(2 * Math.PI * (190 - 90 * t) * t));
             tick = Tone("Timer tick", 0.055f, t => 0.65f * Math.Sin(2 * Math.PI * 1120 * t));
-            penalty = Notes("Penalty buzz", new[] { 246.94, 196.0 }, 0.28f);
+            penalty = ErrorWarning();
             victory = Notes("Victory", new[] { 523.25, 659.25, 783.99 }, 0.48f);
             failure = Notes("Try again", new[] { 392.0, 329.63, 261.63 }, 0.48f);
             sprint = Tone("Sprint whoosh", 0.08f, t => 0.28f * Math.Sin(2 * Math.PI * (240 + 260 * t) * t));
@@ -142,7 +142,7 @@ namespace SaveEnergyEG
         public static void PlaySwitchOn() => Play(instance != null ? instance.switchOn : null, 0.42f);
         public static void PlayStep() => Play(instance != null ? instance.step : null, 0.16f);
         public static void PlayTick() => Play(instance != null ? instance.tick : null, 0.28f);
-        public static void PlayPenalty() => Play(instance != null ? instance.penalty : null, 0.52f);
+        public static void PlayPenalty() => Play(instance != null ? instance.penalty : null, 0.9f);
         public static void PlayResult(bool won) => Play(instance != null ? won ? instance.victory : instance.failure : null, 0.58f);
         public static void PlaySprint() => Play(instance != null ? instance.sprint : null, 0.38f);
         public static void PlayCombo(int tier)
@@ -161,6 +161,29 @@ namespace SaveEnergyEG
         {
             if (IsMuted || instance == null || clip == null) return;
             instance.effects.PlayOneShot(clip, SfxGain * loudness);
+        }
+
+        private static AudioClip ErrorWarning()
+        {
+            // Two separated, descending warning pulses; each gets its own envelope
+            // so the second pulse remains audible over the room music.
+            const float pulse = .17f, gap = .07f;
+            int count = Mathf.CeilToInt((pulse * 2f + gap) * SampleRate);
+            var samples = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float time = (float)i / SampleRate;
+                bool second = time >= pulse + gap;
+                float local = second ? time - pulse - gap : time;
+                if (local >= pulse) continue;
+                float envelope = Mathf.Clamp01(local / .008f) * Mathf.Clamp01((pulse - local) / .035f);
+                double frequency = second ? 330.0 : 440.0;
+                double phase = 2 * Math.PI * frequency * local;
+                samples[i] = (float)(Math.Sin(phase) + .28 * Math.Sin(3 * phase)) * envelope * .52f;
+            }
+            var clip = AudioClip.Create("Wrong device - double warning", count, 1, SampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
         }
 
         private static AudioClip Tone(string name, float length, Func<float, double> wave)
